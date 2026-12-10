@@ -52,9 +52,42 @@
     var dots = $('Steps').children;
     dots[1].classList.toggle('on', n === 2);
     (n === 1 ? $('FirstName') : $('Username')).focus();
+    if (n === 2) renderCaptcha();
   }
 
   var details = null;
+
+  // Optional Cloudflare Turnstile check, shown on step 2.
+  var captcha = { key: S.turnstileSiteKey || '', widget: null, token: null, loading: false };
+
+  function renderCaptcha() {
+    if (!captcha.key || captcha.widget !== null) return;
+    $('Captcha').classList.remove('ar-hidden');
+    if (!window.turnstile) {
+      if (!captcha.loading) {
+        captcha.loading = true;
+        window.arTurnstileReady = renderCaptcha;
+        var sc = document.createElement('script');
+        sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=arTurnstileReady';
+        sc.async = true;
+        sc.onerror = function () { $('ErrorTwo').textContent = 'Couldn\'t load the "I\'m not a robot" check. Check your connection or ad blocker and reload.'; };
+        document.head.appendChild(sc);
+      }
+      return;
+    }
+    captcha.widget = window.turnstile.render('#Captcha', {
+      sitekey: captcha.key,
+      theme: 'dark',
+      callback: function (t) { captcha.token = t; if (/robot/.test($('ErrorTwo').textContent)) $('ErrorTwo').textContent = ''; },
+      'expired-callback': function () { captcha.token = null; },
+      'error-callback': function () { captcha.token = null; }
+    });
+  }
+
+  function resetCaptcha() {
+    captcha.token = null;
+    if (captcha.widget !== null && window.turnstile) window.turnstile.reset(captcha.widget);
+  }
 
   $('StepOne').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -84,6 +117,7 @@
     else if (pw.toLowerCase() === username.toLowerCase()) { err = 'Your password can\'t be the same as your username.'; bad = ['Password']; }
     mark(ids, bad);
     if (err) { $('ErrorTwo').textContent = err; $(bad[0]).focus(); return; }
+    if (captcha.key && !captcha.token) { $('ErrorTwo').textContent = 'Please complete the "I\'m not a robot" check.'; return; }
     $('ErrorTwo').textContent = '';
 
     var btn = $('SubmitBtn');
@@ -94,7 +128,8 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         firstName: details.firstName, lastName: details.lastName, email: details.email,
-        username: username, password: pw, confirmPassword: confirm, website: $('Website').value
+        username: username, password: pw, confirmPassword: confirm, website: $('Website').value,
+        captchaToken: captcha.token
       })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (body) { return { ok: r.ok, body: body }; });
@@ -109,6 +144,7 @@
         $('Done').classList.remove('ar-hidden');
         return;
       }
+      resetCaptcha(); // tokens are single-use
       var b = res.body || {};
       var msg = b.error || b.Error || 'Something went wrong. Please try again.';
       var field = b.field || b.Field;
@@ -122,6 +158,7 @@
         if (field === 'password') { mark(ids, ['Password']); $('Password').focus(); }
       }
     }).catch(function () {
+      resetCaptcha();
       $('ErrorTwo').textContent = 'Couldn\'t reach the server. Please try again.';
     }).then(function () {
       btn.disabled = false;

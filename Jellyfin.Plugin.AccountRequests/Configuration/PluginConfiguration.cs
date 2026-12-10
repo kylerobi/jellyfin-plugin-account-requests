@@ -33,6 +33,14 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Extra names to refuse, one per line ("john doe" or just "test").</summary>
     public string BlockedNames { get; set; } = string.Empty;
 
+    // ---- CAPTCHA (Cloudflare Turnstile) ----
+
+    public bool CaptchaEnabled { get; set; }
+
+    public string TurnstileSiteKey { get; set; } = string.Empty;
+
+    public string TurnstileSecretKey { get; set; } = string.Empty;
+
     // ---- Sign-in page link ----
 
     public bool ShowLoginLink { get; set; } = true;

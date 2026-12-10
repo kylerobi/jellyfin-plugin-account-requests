@@ -88,6 +88,17 @@
                     <textarea is="emby-textarea" data-key="SignupIntro" label="Intro text" rows="3"></textarea>
                 </div>
 
+                <h2 class="sectionTitle">"I'm not a robot" check</h2>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" data-key="CaptchaEnabled" />
+                    <span>Require a Cloudflare Turnstile check on the sign-up form</span>
+                </label>
+                <div class="fieldDescription">Free. In the Cloudflare dashboard open <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener" style="color:#00a4dc">Turnstile</a>, add a widget, enter the hostname people use to reach Jellyfin (e.g. jellyfin.example.com), choose <em>Managed</em>, and paste both keys here. Jellyfin needs to reach challenges.cloudflare.com; if it can't, sign-ups are refused rather than let through.</div>
+                <div class="ar-grid">
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="TurnstileSiteKey" label="Site key" autocomplete="off" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="password" data-key="TurnstileSecretKey" label="Secret key" autocomplete="off" /></div>
+                </div>
+
                 <h2 class="sectionTitle">Checks and limits</h2>
                 <div class="ar-grid">
                     <div class="inputContainer"><input is="emby-input" type="number" min="4" max="128" data-key="MinPasswordLength" label="Minimum password length" /></div>

@@ -14,6 +14,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<SeerrClient>();
         serviceCollection.AddSingleton<Mailer>();
         serviceCollection.AddSingleton<SignupGuard>();
+        serviceCollection.AddSingleton<Turnstile>();
         serviceCollection.AddSingleton<AccountService>();
         serviceCollection.AddSingleton<LoginLink>();
     }

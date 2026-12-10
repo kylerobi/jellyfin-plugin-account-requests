@@ -47,6 +47,7 @@ To install a test build by hand:
 - Everything can be tested end to end in Docker: `jellyfin/jellyfin:latest` (12.x) with the DLL in `/config/plugins/AccountRequests_<v>/`, `seerr/seerr` (its config folder must be owned by uid 1000), and `axllent/mailpit` as the SMTP server (port 1025, no TLS; web UI on 8025). Seerr's first-run setup can be done with `POST /api/v1/auth/jellyfin` and `POST /api/v1/settings/initialize`.
 - The admin page lives inside the Jellyfin dashboard, so drive it with Playwright after signing in at `/web/#/login`.
 - Jellyfin's sign-in page opens login-disclaimer links in a new tab.
+- Turnstile: `ACCOUNTREQUESTS_TEST_TURNSTILE_URL` points the server-side check at a fake siteverify. Cloudflare's test keys (site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`, token `XXXX.DUMMY.TOKEN.XXXX`) work against the real service. Where challenges.cloudflare.com is blocked, stub `api.js` in Playwright with `page.route`.
 
 ## Releases
 

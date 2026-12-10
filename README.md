@@ -9,7 +9,7 @@ Lets people ask for an account from Jellyfin's sign-in page. You approve or deny
 - **Seerr / Jellyseerr:** approved people get a Seerr account straight away, with their email and the Seerr permissions you choose.
 - **Emails (optional):** approval and denial emails, each switched on separately, with editable subject and message. Optionally an email to you when a request comes in.
 - **Welcome guide:** steps written in Markdown, shown after someone sends a request and linked from the approval email. Import your steps from Wizarr's wizard export.
-- Limits on requests per hour per IP and on how many can wait at once, plus a hidden spam trap.
+- **Spam protection:** an optional Cloudflare Turnstile "I'm not a robot" check, limits on requests per hour per IP and on how many can wait at once, and a hidden spam trap.
 
 Requires **Jellyfin 12**.
 
@@ -29,6 +29,10 @@ When someone sends a request, the plugin creates their Jellyfin user straight aw
 - **Deny** deletes the held user (only if it's still disabled) and sends the denial email if switched on.
 
 The sign-in link is added to the bottom of the login disclaimer (Dashboard → General → Branding → Login disclaimer); anything else there is kept. The sign-up page is also at `/AccountRequests/Signup` and the welcome guide at `/AccountRequests/Welcome`, so you can share those links directly. Before uninstalling the plugin, untick **Show a "Request an account" link** and save, so the link is taken off the sign-in page.
+
+### CAPTCHA (Cloudflare Turnstile)
+
+Free, and you don't need to use Cloudflare for anything else. In the Cloudflare dashboard open **Turnstile → Add widget**, enter the hostname people use to reach Jellyfin, choose **Managed**, then paste the site key and secret key on the **Sign-up page** tab and tick the box. Jellyfin must be able to reach `challenges.cloudflare.com`; if it can't, sign-ups are refused rather than let through.
 
 ### Seerr
 

@@ -70,3 +70,4 @@ button:disabled { opacity: .6; cursor: default; }
 .ar-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .ar-dots span.on { background: var(--accent); }
 @media (max-width: 480px) { .ar-row { flex-direction: column; gap: 0; } .ar-card { padding: 22px 18px; } }
+.ar-captcha { margin: .4em 0 .2em; min-height: 65px; display: flex; justify-content: center; }

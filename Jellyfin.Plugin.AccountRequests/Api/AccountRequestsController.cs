@@ -21,6 +21,7 @@ public class AccountRequestsController : ControllerBase
     private readonly AccountService _accounts;
     private readonly RequestStore _store;
     private readonly SignupGuard _guard;
+    private readonly Turnstile _turnstile;
     private readonly SeerrClient _seerr;
     private readonly Mailer _mailer;
     private readonly LoginLink _loginLink;
@@ -31,6 +32,7 @@ public class AccountRequestsController : ControllerBase
         AccountService accounts,
         RequestStore store,
         SignupGuard guard,
+        Turnstile turnstile,
         SeerrClient seerr,
         Mailer mailer,
         LoginLink loginLink,
@@ -40,6 +42,7 @@ public class AccountRequestsController : ControllerBase
         _accounts = accounts;
         _store = store;
         _guard = guard;
+        _turnstile = turnstile;
         _seerr = seerr;
         _mailer = mailer;
         _loginLink = loginLink;
@@ -109,6 +112,15 @@ public class AccountRequestsController : ControllerBase
         if (!_guard.TryCount(address, c.MaxRequestsPerHour))
         {
             return StatusCode(429, new { error = "Too many requests from your network. Please try again in an hour." });
+        }
+
+        if (Turnstile.IsOn(c))
+        {
+            var captchaError = await _turnstile.VerifyAsync(c, body.CaptchaToken, address, ct).ConfigureAwait(false);
+            if (captchaError is not null)
+            {
+                return BadRequest(new { error = captchaError, field = "captcha" });
+            }
         }
 
         try
@@ -257,6 +269,7 @@ public class AccountRequestsController : ControllerBase
             minPasswordLength = Math.Max(1, c.MinPasswordLength),
             welcomeEnabled = c.WelcomeEnabled && c.WelcomeSteps.Count > 0,
             welcomeAfterRequest = c.WelcomeAfterRequest,
+            turnstileSiteKey = Turnstile.IsOn(c) ? c.TurnstileSiteKey.Trim() : string.Empty,
             emailsDecision = (c.EmailOnApprove || c.EmailOnDeny) && Mailer.IsConfigured(c),
             welcomeSteps = c.WelcomeEnabled ? c.WelcomeSteps : new List<WelcomeStep>(),
             serverUrl = AccountService.PublicBase(FallbackBase),
@@ -305,6 +318,9 @@ public class SignupBody
     public string? Password { get; set; }
 
     public string? ConfirmPassword { get; set; }
+
+    /// <summary>Cloudflare Turnstile token, when the CAPTCHA is on.</summary>
+    public string? CaptchaToken { get; set; }
 
     /// <summary>Hidden honeypot field; people leave it empty.</summary>
     public string? Website { get; set; }

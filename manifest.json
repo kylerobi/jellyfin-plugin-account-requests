@@ -6,6 +6,15 @@
     "overview": "Let people request an account, and approve them in the Dashboard.",
     "owner": "kylerobi",
     "category": "General",
-    "versions": []
+    "versions": [
+      {
+        "version": "0.1.0.0",
+        "changelog": "See https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/tag/v0.1.0",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/download/v0.1.0/account-requests_0.1.0.0.zip",
+        "checksum": "af0cdff9dcb58fc686a548ca3d30c5cf",
+        "timestamp": "2026-12-10T08:21:45Z"
+      }
+    ]
   }
 ]

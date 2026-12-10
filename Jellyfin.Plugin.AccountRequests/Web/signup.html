@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Request an account</title>
+  <link rel="stylesheet" href="Assets/style.css">
+</head>
+<body>
+  <main class="ar-card">
+    <h1 id="Title">Request an account</h1>
+    <p class="ar-sub" id="Intro"></p>
+
+    <div id="Closed" class="ar-hidden">
+      <p>This server isn't taking account requests right now.</p>
+    </div>
+
+    <div id="Steps" class="ar-steps" aria-hidden="true"><span class="on"></span><span></span></div>
+
+    <!-- Step 1: who you are. -->
+    <form id="StepOne" novalidate autocomplete="on">
+      <div class="ar-row">
+        <label><span>First name</span><input type="text" id="FirstName" name="given-name" autocomplete="given-name" maxlength="50" required></label>
+        <label><span>Last name</span><input type="text" id="LastName" name="family-name" autocomplete="family-name" maxlength="50" required></label>
+      </div>
+      <label><span>Email</span><input type="email" id="Email" name="email" autocomplete="email" inputmode="email" maxlength="254" required>
+        <div class="ar-hint">We'll only use this to tell you about your account.</div></label>
+      <div class="ar-error" id="ErrorOne" role="alert"></div>
+      <div class="ar-actions"><button type="submit" class="primary">Continue</button></div>
+    </form>
+
+    <!-- Step 2: sign-in details. A separate form so password managers save the username and password together. -->
+    <form id="StepTwo" class="ar-hidden" novalidate autocomplete="on" action="#" method="post">
+      <label><span>Username</span><input type="text" id="Username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+        <div class="ar-hint">What you'll type to sign in.</div></label>
+      <label><span>Password</span><input type="password" id="Password" name="new-password" autocomplete="new-password" maxlength="256" required>
+        <div class="ar-hint" id="PasswordHint"></div></label>
+      <label><span>Confirm password</span><input type="password" id="Confirm" name="confirm-password" autocomplete="new-password" maxlength="256" required></label>
+      <div class="ar-honey" aria-hidden="true"><label>Website<input type="text" id="Website" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="ar-error" id="ErrorTwo" role="alert"></div>
+      <div class="ar-actions">
+        <button type="button" class="ghost" id="BackBtn">Back</button>
+        <button type="submit" class="primary" id="SubmitBtn">Send request</button>
+      </div>
+    </form>
+
+    <div id="Done" class="ar-done ar-hidden">
+      <div class="ar-icon">✓</div>
+      <h2>Request sent</h2>
+      <p>Thanks, <span id="DoneName"></span>. The server owner will review your request<span id="DoneEmail"></span>.</p>
+      <p><a class="ar-btn" id="WelcomeLink" href="Welcome">While you wait, read the welcome guide</a></p>
+    </div>
+
+    <p class="ar-foot"><a id="SignInLink" href="../web/#/login">Back to sign in</a></p>
+  </main>
+  <script>window.AccountRequestsSettings = /*SETTINGS*/null;</script>
+  <script src="Assets/signup.js"></script>
+</body>
+</html>

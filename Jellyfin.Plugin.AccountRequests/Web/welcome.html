@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="Assets/style.css">
+</head>
+<body>
+  <main class="ar-card wide">
+    <div id="Body" class="ar-md"></div>
+    <div class="ar-dots" id="Dots"></div>
+    <div class="ar-actions" style="margin-top:1.2em">
+      <button type="button" class="ghost" id="Prev">Back</button>
+      <span style="flex:1"></span>
+      <button type="button" id="Next">Next</button>
+    </div>
+  </main>
+  <script>window.AccountRequestsSettings = /*SETTINGS*/null;</script>
+  <script src="Assets/markdown.js"></script>
+  <script>
+  (function () {
+    var S = window.AccountRequestsSettings || {};
+    var steps = (S.welcomeSteps || []).map(function (s) { return { Title: s.Title || s.title || '', Markdown: s.Markdown || s.markdown || '' }; })
+      .filter(function (s) { return s.Title || s.Markdown; });
+    var vars = { serverUrl: S.serverUrl || '', serverName: S.serverName || 'Jellyfin', seerrUrl: S.seerrUrl || '', welcomeUrl: '' };
+    var md = window.AccountRequestsMarkdown, i = 0;
+    var body = document.getElementById('Body'), dots = document.getElementById('Dots');
+    var prev = document.getElementById('Prev'), next = document.getElementById('Next');
+    var signIn = (S.serverUrl || '..') + '/web/#/login';
+
+    if (!steps.length) {
+      body.innerHTML = '<h1>Welcome to ' + md.escape(vars.serverName) + '</h1><p>There\'s no welcome guide yet.</p>';
+      prev.style.display = 'none';
+      next.textContent = 'Go to sign in';
+      next.onclick = function () { location.href = signIn; };
+      return;
+    }
+
+    document.title = 'Welcome to ' + vars.serverName;
+    steps.forEach(function () { dots.appendChild(document.createElement('span')); });
+
+    function show() {
+      var s = steps[i];
+      var startsWithHeading = /^\s*#{1,6}\s/.test(s.Markdown);
+      body.innerHTML = (s.Title && !startsWithHeading ? '<h1>' + md.escape(s.Title.replace(/\{serverName\}/g, vars.serverName)) + '</h1>' : '') + md.render(s.Markdown, vars);
+      Array.prototype.forEach.call(dots.children, function (d, n) { d.classList.toggle('on', n === i); });
+      prev.style.visibility = i === 0 ? 'hidden' : 'visible';
+      next.textContent = i === steps.length - 1 ? 'Go to sign in' : 'Next';
+      window.scrollTo(0, 0);
+    }
+
+    prev.onclick = function () { if (i > 0) { i--; show(); } };
+    next.onclick = function () { if (i < steps.length - 1) { i++; show(); } else { location.href = signIn; } };
+    show();
+  })();
+  </script>
+</body>
+</html>

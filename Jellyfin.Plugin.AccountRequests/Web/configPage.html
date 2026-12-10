@@ -44,6 +44,7 @@
                 #AccountRequestsPage .arInfo > .material-icons { font-size: 1.15em; }
                 #AccountRequestsPage .arInfoPopup { display: none; position: absolute; left: -.5em; top: calc(100% + 6px); z-index: 1000; width: max-content; max-width: min(30em, 85vw); padding: .7em .9em; background: #202020; color: #eee; border: 1px solid rgba(255,255,255,.2); border-radius: .4em; box-shadow: 0 4px 14px rgba(0,0,0,.5); font-size: .85rem; line-height: 1.45; text-align: left; white-space: normal; cursor: auto; }
                 #AccountRequestsPage .arInfo:hover > .arInfoPopup, #AccountRequestsPage .arInfo:focus-within > .arInfoPopup, #AccountRequestsPage .arInfo.open > .arInfoPopup { display: block; }
+                #AccountRequestsPage .ar-more { display: none; }
                 #AccountRequestsPage .arInfoPopup ol { margin: .5em 0; padding-left: 1.4em; }
                 #AccountRequestsPage .arInfoPopup li { margin: .25em 0; }
                 #AccountRequestsPage .arInfoPopup a { color: #00a4dc; }
@@ -80,7 +81,8 @@
                     <input is="emby-checkbox" type="checkbox" data-key="ShowLoginLink" />
                     <span>Show a "Request an account" link on the sign-in page</span>
                 </label>
-                <div class="fieldDescription">Adds the link to the bottom of Jellyfin's login disclaimer (Dashboard → General → Branding). Anything else you have there is kept. <span id="LoginLinkStatus"></span></div>
+                <div class="ar-more">Adds the link to the bottom of Jellyfin's login disclaimer (Dashboard → General → Branding → Login disclaimer). Anything else you have there is kept. Untick this and save before uninstalling the plugin, so the link is taken off.</div>
+                <div class="fieldDescription"><span id="LoginLinkStatus"></span></div>
                 <div class="inputContainer">
                     <input is="emby-input" type="text" data-key="LoginLinkText" label="Link text" />
                 </div>
@@ -90,7 +92,8 @@
                 </div>
                 <div class="inputContainer">
                     <input is="emby-input" type="text" data-key="PublicUrl" label="Public Jellyfin address" placeholder="https://jellyfin.example.com" />
-                    <div class="fieldDescription">The address people open Jellyfin on, for links in emails and the welcome guide. Leave blank to use the address of whoever's looking.</div>
+                    <div class="fieldDescription">Used for links in emails.</div>
+                    <div class="ar-more">The address people open Jellyfin on, such as https://jellyfin.example.com. It's used for links in emails and the welcome guide. Leave it blank to use the address of whoever's looking at the page.</div>
                 </div>
                 <div class="inputContainer">
                     <input is="emby-input" type="text" data-key="SignupTitle" label="Page title" />
@@ -120,13 +123,14 @@
                     <div class="inputContainer"><input is="emby-input" type="password" data-key="TurnstileSecretKey" label="Secret key" autocomplete="off" /></div>
                 </div>
 
-                <h2 class="sectionTitle">Checks and limits</h2>
+                <h2 class="sectionTitle" id="ChecksHeading">Checks and limits</h2>
                 <div class="ar-grid">
                     <div class="inputContainer"><input is="emby-input" type="number" min="4" max="128" data-key="MinPasswordLength" label="Minimum password length" /></div>
                     <div class="inputContainer"><input is="emby-input" type="number" min="1" max="1000" data-key="MaxPendingRequests" label="Most requests waiting at once" /></div>
                     <div class="inputContainer"><input is="emby-input" type="number" min="0" max="100" data-key="MaxRequestsPerHour" label="Requests per hour from one IP (0 = no limit)" /></div>
                 </div>
-                <div class="fieldDescription">Names like John/Jane Doe, "Test User", single letters and keyboard mashing are refused, as are invalid emails and throwaway inboxes (mailinator, yopmail, example.com and so on). Add your own below, one per line.</div>
+                <div class="fieldDescription">Fake names, invalid emails and throwaway inboxes are already refused. Add your own below, one per line.</div>
+                <div class="ar-more" data-target="ChecksHeading">Already refused: placeholder names like John/Jane Doe, Joe Bloggs and "Test User"; words like test, asdf, admin and none; single letters; names with numbers; one letter repeated (aaaa); badly formed emails; example and test domains; and throwaway inboxes such as mailinator, yopmail, guerrillamail and 10minutemail. A name can be one word ("test") or a first and last name ("mickey mouse"). Domains are written without the @ (e.g. spam.com).</div>
                 <div class="inputContainer"><label class="inputLabel">Also refuse these names (a word, or first and last name)</label><textarea data-key="BlockedNames" rows="3"></textarea></div>
                 <div class="inputContainer"><label class="inputLabel">Also refuse these email domains</label><textarea data-key="BlockedEmailDomains" rows="3"></textarea></div>
                 <div class="inputContainer"><label class="inputLabel">Only allow these email domains (leave blank to allow any)</label><textarea data-key="AllowedEmailDomains" rows="2"></textarea></div>
@@ -137,7 +141,8 @@
                 <p class="fieldDescription" style="margin-top:0">Applied to each account when you approve it, so you don't have to set it up by hand.</p>
                 <div class="selectContainer">
                     <select is="emby-select" id="TemplateUser" data-key="TemplateUserId" label="Copy permissions from a user (optional)"></select>
-                    <div class="fieldDescription">Pick an existing user set up the way you want new people to be, and approved accounts copy their libraries, permissions and settings. Administrator rights are never copied. When a user is picked, the options below are ignored.</div>
+                    <div class="fieldDescription">Or leave this and use the options below.</div>
+                    <div class="ar-more">Pick an existing user set up the way you want new people to be. Approved accounts copy that user's libraries, permissions and settings, such as language and playback preferences. Administrator rights are never copied. While a user is picked, the options below are ignored.</div>
                 </div>
                 <div id="ManualDefaults">
                     <h2 class="sectionTitle">Libraries</h2>
@@ -169,10 +174,12 @@
                     <input is="emby-checkbox" type="checkbox" data-key="SeerrEnabled" />
                     <span>Create a Seerr account when I approve a request</span>
                 </label>
-                <div class="fieldDescription">Works with Seerr and Jellyseerr connected to this Jellyfin server. The person signs in to Seerr with their new Jellyfin username and password.</div>
+                <div class="fieldDescription">Works with Seerr and Jellyseerr.</div>
+                <div class="ar-more">Seerr must already be connected to this Jellyfin server. The account is made when you press Approve, and the person signs in to Seerr with their new Jellyfin username and password. If Seerr can't be reached, the approval still goes through and the request gets a Retry Seerr button.</div>
                 <div class="inputContainer">
                     <input is="emby-input" type="text" data-key="SeerrUrl" label="Seerr address" placeholder="http://seerr:5055" />
-                    <div class="fieldDescription">As this Jellyfin server reaches it (an internal Docker address is fine).</div>
+                    <div class="fieldDescription">As Jellyfin reaches it.</div>
+                    <div class="ar-more">Use an address this Jellyfin server can reach. If both run in Docker on the same network, use the container name and port (e.g. http://seerr:5055). A public https:// address works too.</div>
                 </div>
                 <div class="inputContainer">
                     <input is="emby-input" type="password" data-key="SeerrApiKey" label="Seerr API key" autocomplete="off" />
@@ -185,8 +192,9 @@
                 <h2 class="sectionTitle">Seerr permissions</h2>
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" data-key="SeerrUseOwnDefaults" id="SeerrUseOwnDefaults" />
-                    <span>Use Seerr's default permissions (Seerr → Settings → Users)</span>
+                    <span>Use Seerr's default permissions</span>
                 </label>
+                <div class="ar-more">Seerr gives new users the permissions set in Seerr → Settings → Users → Default Permissions. Untick this to choose them here instead.</div>
                 <div id="SeerrPerms" class="ar-grid"></div>
             </div>
 
@@ -202,7 +210,8 @@
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpFromName" label="From name" /></div>
                 </div>
                 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="SmtpUseTls" /><span>Use TLS (STARTTLS)</span></label>
-                <div class="fieldDescription">Use port 587 with TLS on. Port 465 (TLS on connect) isn't supported.</div>
+                <div class="fieldDescription">Use port 587 with this on.</div>
+                <div class="ar-more">Most providers (Gmail, iCloud, Outlook, Fastmail) take port 587 with STARTTLS. Port 465 (TLS on connect) isn't supported. Use an app password where your provider needs one; Gmail and iCloud do when two-factor sign-in is on. The From address usually has to be your own address at that provider.</div>
                 <div class="inputContainer" style="margin-top:1em"><input is="emby-input" type="email" id="TestEmailTo" label="Send a test email to" /></div>
                 <button is="emby-button" type="button" id="TestEmailBtn" class="raised emby-button"><span>Save and send test</span></button>
                 <div class="ar-msg" id="EmailMsg"></div>
@@ -219,20 +228,24 @@
                 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EmailOnDeny" /><span>Email people when their request is denied</span></label>
                 <div class="inputContainer"><input is="emby-input" type="text" data-key="DenySubject" label="Subject" /></div>
                 <div class="inputContainer"><label class="inputLabel">Message (HTML)</label><textarea class="ar-code" data-key="DenyBody" rows="5"></textarea></div>
-                <div class="fieldDescription">Placeholders: {firstName} {lastName} {username} {email} {serverName} {serverUrl} {welcomeUrl} {seerrUrl} {reason} (the reason you typed when denying).</div>
+                <div class="fieldDescription">Placeholders like {firstName} and {username} are filled in.</div>
+                <div class="ar-more">{firstName} {lastName} {username} {email}: the person's details. {serverName}: your server's name. {serverUrl}: the public Jellyfin address. {welcomeUrl}: the welcome guide. {seerrUrl}: the Seerr address. {reason}: what you typed when denying. They work in the subject and message of both emails.</div>
             </div>
 
             <!-- ============ Welcome guide ============ -->
             <div class="ar-tab" data-tab="welcome">
                 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="WelcomeEnabled" /><span>Turn on the welcome guide</span></label>
                 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="WelcomeAfterRequest" /><span>Offer it right after someone sends a request</span></label>
-                <div class="fieldDescription">The guide lives at <a id="WelcomeUrl" target="_blank" rel="noopener"></a>. Put {welcomeUrl} in the approval email to link it.</div>
+                <div class="fieldDescription">Guide address: <a id="WelcomeUrl" target="_blank" rel="noopener"></a></div>
+                <div class="ar-more">People can open the guide right after sending a request (if that's ticked), and the approval email links to it with {welcomeUrl}. You can also share the address directly.</div>
                 <h2 class="sectionTitle">Import from Wizarr</h2>
-                <div class="fieldDescription">In Wizarr open Settings → Wizard, export your Jellyfin steps or a bundle, then pick the .json file here. The imported steps are added after your current ones.</div>
+                <div class="fieldDescription">Pick a Wizarr wizard export (.json).</div>
+                <div class="ar-more">In Wizarr open Settings → Wizard, then export your Jellyfin steps or a bundle. Pick that .json file here. The imported steps are added after your current ones; Wizarr's translation tags and buttons are converted. Check them, then press Save.</div>
                 <input type="file" id="WizarrFile" accept=".json,application/json" style="margin:.6em 0" />
                 <div class="ar-msg" id="WelcomeMsg"></div>
                 <h2 class="sectionTitle">Steps</h2>
-                <div class="fieldDescription">Markdown: # headings, **bold**, *italic*, [links](https://…), lists, images. Extras: [[button:Download apps|https://jellyfin.org/downloads]] makes a button, a line with ||| starts and ends a box, and {serverUrl} {serverName} {seerrUrl} are filled in.</div>
+                <div class="fieldDescription">Written in Markdown, with a live preview.</div>
+                <div class="ar-more"># Heading, **bold**, *italic*, [link text](https://…), - lists, 1. numbered lists, ![image](https://…). Extras: [[button:Download apps|https://jellyfin.org/downloads]] makes a button; a line with just ||| starts a box and another ends it; {serverUrl}, {serverName} and {seerrUrl} are filled in.</div>
                 <div id="StepList" style="margin-top:1em"></div>
                 <button is="emby-button" type="button" id="AddStepBtn" class="raised emby-button"><span>Add a step</span></button>
             </div>
@@ -491,6 +504,44 @@
                 else if (info && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); var open = !info.classList.contains('open'); info.classList.toggle('open', open); info.setAttribute('aria-expanded', String(open)); }
             });
 
+            // Each .ar-more holds a longer explanation; it moves into an ⓘ popup next to its setting's label (or the heading before it).
+            var infoCount = 0;
+            function infoTarget(more) {
+                if (more.getAttribute('data-target')) return $(more.getAttribute('data-target'));
+                var el = more.previousElementSibling;
+                while (el && el.matches('.fieldDescription')) el = el.previousElementSibling;
+                if (el) {
+                    if (el.matches('h2, h3')) return el;
+                    if (el.matches('label.checkboxContainer')) return el.querySelector('span:not(.arInfo):not(.arInfoPopup)') || el;
+                    var l = el.querySelector('label.inputLabel, label.selectLabel, .selectLabel');
+                    if (l) return l;
+                }
+                var box = more.parentElement && more.parentElement.closest('.inputContainer, .selectContainer');
+                return box ? box.querySelector('label.inputLabel, label.selectLabel, .selectLabel') : null;
+            }
+            function infoize() {
+                all('.ar-more').forEach(function (more) {
+                    var target = infoTarget(more);
+                    if (!target) return;
+                    var info = document.createElement('span');
+                    info.className = 'arInfo';
+                    info.setAttribute('role', 'button');
+                    info.setAttribute('tabindex', '0');
+                    info.setAttribute('aria-label', 'More about this setting');
+                    info.setAttribute('aria-expanded', 'false');
+                    var popup = document.createElement('span');
+                    popup.className = 'arInfoPopup';
+                    popup.setAttribute('role', 'tooltip');
+                    popup.id = 'arInfo' + (++infoCount);
+                    info.setAttribute('aria-describedby', popup.id);
+                    popup.innerHTML = more.innerHTML;
+                    info.innerHTML = '<span class="material-icons info" aria-hidden="true"></span>';
+                    info.appendChild(popup);
+                    target.appendChild(info);
+                    more.remove();
+                });
+            }
+
             function syncCaptcha() { $('CaptchaKeys').style.display = $('CaptchaEnabled').checked ? '' : 'none'; }
             $('CaptchaEnabled').addEventListener('change', syncCaptcha);
 
@@ -573,6 +624,7 @@
                     }).join('');
                     fill();
                     renderFolders(res[1] || []);
+                    infoize();
                     return Promise.all([loadRequests(), api('GET', 'AccountRequests/LoginLink').then(showLoginLink, function () { })]);
                 }).finally(function () { Dashboard.hideLoadingMsg(); $('SaveRow').style.display = page.querySelector('#Tabs .ar-on').getAttribute('data-tab') === 'requests' ? 'none' : ''; });
             });

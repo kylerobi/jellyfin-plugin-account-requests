@@ -28,6 +28,7 @@
                 #AccountRequestsPage .ar-pill.Denied { background: #cc3333; color: #fff; }
                 #AccountRequestsPage .ar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 1em; }
                 #AccountRequestsPage .ar-step { border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: .8em 1em; margin: 0 0 1em; }
+                #AccountRequestsPage textarea { width: 100%; box-sizing: border-box; background: #292929; color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: .2em; padding: .5em; font: inherit; }
                 #AccountRequestsPage .ar-step textarea { width: 100%; min-height: 10em; font-family: monospace; box-sizing: border-box; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; padding: .5em; }
                 #AccountRequestsPage a#WelcomeUrl { color: #00a4dc; }
                 #AccountRequestsPage .ar-step .ar-btns button { margin: 0 .4em 0 0; }
@@ -36,6 +37,15 @@
                 #AccountRequestsPage .ar-preview .ar-box { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: .2em 1em; margin: .8em 0; }
                 #AccountRequestsPage .ar-code { width: 100%; box-sizing: border-box; font-family: monospace; }
                 #AccountRequestsPage h2.sectionTitle { margin-top: 1.6em; }
+                #AccountRequestsPage .arInfo { position: relative; display: inline-flex; align-items: center; vertical-align: middle; margin-left: .35em; cursor: help; opacity: .7; font-size: 1rem; line-height: 1; font-weight: normal; }
+                #AccountRequestsPage .arInfo:hover, #AccountRequestsPage .arInfo:focus-visible, #AccountRequestsPage .arInfo.open { opacity: 1; }
+                #AccountRequestsPage .arInfo:focus-visible { outline: 2px solid #00a4dc; outline-offset: 2px; border-radius: 50%; }
+                #AccountRequestsPage .arInfo > .material-icons { font-size: 1.15em; }
+                #AccountRequestsPage .arInfoPopup { display: none; position: absolute; left: -.5em; top: calc(100% + 6px); z-index: 1000; width: max-content; max-width: min(30em, 85vw); padding: .7em .9em; background: #202020; color: #eee; border: 1px solid rgba(255,255,255,.2); border-radius: .4em; box-shadow: 0 4px 14px rgba(0,0,0,.5); font-size: .85rem; line-height: 1.45; text-align: left; white-space: normal; cursor: auto; }
+                #AccountRequestsPage .arInfo:hover > .arInfoPopup, #AccountRequestsPage .arInfo:focus-within > .arInfoPopup, #AccountRequestsPage .arInfo.open > .arInfoPopup { display: block; }
+                #AccountRequestsPage .arInfoPopup ol { margin: .5em 0; padding-left: 1.4em; }
+                #AccountRequestsPage .arInfoPopup li { margin: .25em 0; }
+                #AccountRequestsPage .arInfoPopup a { color: #00a4dc; }
                 #AccountRequestsPage .ar-deny { display: flex; gap: .5em; align-items: center; flex: 1 1 100%; }
                 #AccountRequestsPage .ar-deny input { flex: 1; padding: .5em; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; }
             </style>
@@ -88,13 +98,23 @@
                     <textarea is="emby-textarea" data-key="SignupIntro" label="Intro text" rows="3"></textarea>
                 </div>
 
-                <h2 class="sectionTitle">"I'm not a robot" check</h2>
+                <h2 class="sectionTitle">"I'm not a robot" check (optional)<span class="arInfo" role="button" tabindex="0" aria-label="How to set this up" aria-expanded="false" aria-describedby="CaptchaHelp"><span class="material-icons info" aria-hidden="true"></span><span class="arInfoPopup" id="CaptchaHelp" role="tooltip">
+                    <strong>Setting up Cloudflare Turnstile</strong> (free; your domain doesn't need to be on Cloudflare)
+                    <ol>
+                        <li>Sign in at <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">dash.cloudflare.com → Turnstile</a> (make a free account if you don't have one).</li>
+                        <li>Press <em>Add widget</em>. Give it any name, e.g. Jellyfin sign-up.</li>
+                        <li>Under <em>Hostnames</em>, add the address people use to reach Jellyfin, without https:// (e.g. jellyfin.example.com). Add any other names you use too.</li>
+                        <li>Leave <em>Widget mode</em> on <em>Managed</em> and press <em>Create</em>.</li>
+                        <li>Copy the <em>Site key</em> and <em>Secret key</em> into the boxes below, tick the box, and press Save.</li>
+                        <li>Open the sign-up page and check that the box appears on the second step.</li>
+                    </ol>
+                    Jellyfin must be able to reach challenges.cloudflare.com. If it can't, sign-ups are refused rather than let through, so untick this to switch it off.
+                </span></span></h2>
                 <label class="checkboxContainer">
-                    <input is="emby-checkbox" type="checkbox" data-key="CaptchaEnabled" />
+                    <input is="emby-checkbox" type="checkbox" data-key="CaptchaEnabled" id="CaptchaEnabled" />
                     <span>Require a Cloudflare Turnstile check on the sign-up form</span>
                 </label>
-                <div class="fieldDescription">Free. In the Cloudflare dashboard open <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener" style="color:#00a4dc">Turnstile</a>, add a widget, enter the hostname people use to reach Jellyfin (e.g. jellyfin.example.com), choose <em>Managed</em>, and paste both keys here. Jellyfin needs to reach challenges.cloudflare.com; if it can't, sign-ups are refused rather than let through.</div>
-                <div class="ar-grid">
+                <div class="ar-grid" id="CaptchaKeys">
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="TurnstileSiteKey" label="Site key" autocomplete="off" /></div>
                     <div class="inputContainer"><input is="emby-input" type="password" data-key="TurnstileSecretKey" label="Secret key" autocomplete="off" /></div>
                 </div>
@@ -453,6 +473,26 @@
                 }).then(function () { input.value = ''; });
             });
 
+            // Info popups: hover or focus shows them; a tap keeps one open until a tap elsewhere or Escape.
+            document.addEventListener('click', function (e) {
+                if (!document.body.contains(page)) return;
+                var info = e.target.closest('.arInfo');
+                all('.arInfo.open').forEach(function (o) { if (o !== info) { o.classList.remove('open'); o.setAttribute('aria-expanded', 'false'); } });
+                if (!info || e.target.closest('a') || e.target.closest('.arInfoPopup')) return;
+                e.preventDefault();
+                var open = !info.classList.contains('open');
+                info.classList.toggle('open', open);
+                info.setAttribute('aria-expanded', String(open));
+            }, true);
+            page.addEventListener('keydown', function (e) {
+                var info = e.target.closest && e.target.closest('.arInfo');
+                if (e.key === 'Escape') { all('.arInfo.open').forEach(function (o) { o.classList.remove('open'); o.setAttribute('aria-expanded', 'false'); }); if (info) info.blur(); }
+                else if (info && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); var open = !info.classList.contains('open'); info.classList.toggle('open', open); info.setAttribute('aria-expanded', String(open)); }
+            });
+
+            function syncCaptcha() { $('CaptchaKeys').style.display = $('CaptchaEnabled').checked ? '' : 'none'; }
+            $('CaptchaEnabled').addEventListener('change', syncCaptcha);
+
             $('EnableAllFolders').addEventListener('change', syncFolders);
             $('TemplateUser').addEventListener('change', syncFolders);
             $('SeerrUseOwnDefaults').addEventListener('change', syncSeerr);
@@ -466,6 +506,7 @@
                 steps = (config.WelcomeSteps || []).map(function (s) { return { Title: pick(s, 'Title') || '', Markdown: pick(s, 'Markdown') || '' }; });
                 renderSeerrPerms();
                 renderSteps();
+                syncCaptcha();
             }
 
             function collect() {

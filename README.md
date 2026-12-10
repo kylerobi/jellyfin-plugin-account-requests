@@ -32,7 +32,7 @@ The sign-in link is added to the bottom of the login disclaimer (Dashboard → G
 
 ### CAPTCHA (Cloudflare Turnstile)
 
-Free, and you don't need to use Cloudflare for anything else. In the Cloudflare dashboard open **Turnstile → Add widget**, enter the hostname people use to reach Jellyfin, choose **Managed**, then paste the site key and secret key on the **Sign-up page** tab and tick the box. Jellyfin must be able to reach `challenges.cloudflare.com`; if it can't, sign-ups are refused rather than let through.
+Free, and you don't need to use Cloudflare for anything else. In the Cloudflare dashboard open **Turnstile → Add widget**, enter the hostname people use to reach Jellyfin, choose **Managed**, then paste the site key and secret key on the **Sign-up page** tab and tick the box. The ⓘ next to the heading has the same steps. Jellyfin must be able to reach `challenges.cloudflare.com`; if it can't, sign-ups are refused rather than let through.
 
 ### Seerr
 

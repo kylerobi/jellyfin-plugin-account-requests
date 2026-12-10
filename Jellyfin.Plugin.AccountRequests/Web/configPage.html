@@ -28,6 +28,7 @@
                 #AccountRequestsPage .ar-pill.Denied { background: #cc3333; color: #fff; }
                 #AccountRequestsPage .ar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 1em; }
                 #AccountRequestsPage .ar-step { border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: .8em 1em; margin: 0 0 1em; }
+                #AccountRequestsPage .inputLabel { display: block; margin-bottom: .3em; }
                 #AccountRequestsPage textarea { width: 100%; box-sizing: border-box; background: #292929; color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: .2em; padding: .5em; font: inherit; }
                 #AccountRequestsPage .ar-step textarea { width: 100%; min-height: 10em; font-family: monospace; box-sizing: border-box; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; padding: .5em; }
                 #AccountRequestsPage a#WelcomeUrl { color: #00a4dc; }
@@ -95,7 +96,7 @@
                     <input is="emby-input" type="text" data-key="SignupTitle" label="Page title" />
                 </div>
                 <div class="inputContainer">
-                    <textarea is="emby-textarea" data-key="SignupIntro" label="Intro text" rows="3"></textarea>
+                    <label class="inputLabel">Intro text</label><textarea data-key="SignupIntro" rows="3"></textarea>
                 </div>
 
                 <h2 class="sectionTitle">"I'm not a robot" check (optional)<span class="arInfo" role="button" tabindex="0" aria-label="How to set this up" aria-expanded="false" aria-describedby="CaptchaHelp"><span class="material-icons info" aria-hidden="true"></span><span class="arInfoPopup" id="CaptchaHelp" role="tooltip">
@@ -126,9 +127,9 @@
                     <div class="inputContainer"><input is="emby-input" type="number" min="0" max="100" data-key="MaxRequestsPerHour" label="Requests per hour from one IP (0 = no limit)" /></div>
                 </div>
                 <div class="fieldDescription">Names like John/Jane Doe, "Test User", single letters and keyboard mashing are refused, as are invalid emails and throwaway inboxes (mailinator, yopmail, example.com and so on). Add your own below, one per line.</div>
-                <div class="inputContainer"><textarea is="emby-textarea" data-key="BlockedNames" label="Also refuse these names (a word, or first and last name)" rows="3"></textarea></div>
-                <div class="inputContainer"><textarea is="emby-textarea" data-key="BlockedEmailDomains" label="Also refuse these email domains" rows="3"></textarea></div>
-                <div class="inputContainer"><textarea is="emby-textarea" data-key="AllowedEmailDomains" label="Only allow these email domains (leave blank to allow any)" rows="2"></textarea></div>
+                <div class="inputContainer"><label class="inputLabel">Also refuse these names (a word, or first and last name)</label><textarea data-key="BlockedNames" rows="3"></textarea></div>
+                <div class="inputContainer"><label class="inputLabel">Also refuse these email domains</label><textarea data-key="BlockedEmailDomains" rows="3"></textarea></div>
+                <div class="inputContainer"><label class="inputLabel">Only allow these email domains (leave blank to allow any)</label><textarea data-key="AllowedEmailDomains" rows="2"></textarea></div>
             </div>
 
             <!-- ============ Defaults ============ -->
@@ -212,12 +213,12 @@
                 <h2 class="sectionTitle">Approved</h2>
                 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EmailOnApprove" /><span>Email people when their request is approved</span></label>
                 <div class="inputContainer"><input is="emby-input" type="text" data-key="ApproveSubject" label="Subject" /></div>
-                <div class="inputContainer"><textarea is="emby-textarea" class="ar-code" data-key="ApproveBody" label="Message (HTML)" rows="7"></textarea></div>
+                <div class="inputContainer"><label class="inputLabel">Message (HTML)</label><textarea class="ar-code" data-key="ApproveBody" rows="7"></textarea></div>
 
                 <h2 class="sectionTitle">Denied</h2>
                 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EmailOnDeny" /><span>Email people when their request is denied</span></label>
                 <div class="inputContainer"><input is="emby-input" type="text" data-key="DenySubject" label="Subject" /></div>
-                <div class="inputContainer"><textarea is="emby-textarea" class="ar-code" data-key="DenyBody" label="Message (HTML)" rows="5"></textarea></div>
+                <div class="inputContainer"><label class="inputLabel">Message (HTML)</label><textarea class="ar-code" data-key="DenyBody" rows="5"></textarea></div>
                 <div class="fieldDescription">Placeholders: {firstName} {lastName} {username} {email} {serverName} {serverUrl} {welcomeUrl} {seerrUrl} {reason} (the reason you typed when denying).</div>
             </div>
 

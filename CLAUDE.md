@@ -18,7 +18,7 @@ Changes that can't affect the DLL (docs only, for example) don't need a test bui
 
 ### Version numbers
 
-Test builds are numbered `<latest release>.<100 + commit count>`, e.g. `1.0.3.123` (`1.0.0.<n>` before the first release). CI uses the same rule, so a commit gets the same number wherever it's built.
+Test builds are numbered `<latest release>.<100 + commit count>`, e.g. `1.0.3.123` (`0.1.0.<n>` before the first release). CI uses the same rule, so a commit gets the same number wherever it's built.
 - It's newer than the installed release, so Jellyfin loads the test build.
 - It's older than the next release, which replaces it automatically.
 
@@ -27,7 +27,7 @@ Test builds are numbered `<latest release>.<100 + commit count>`, e.g. `1.0.3.12
 The plugin targets .NET 10. Install the SDK with `apt-get install -y dotnet-sdk-10.0` if `dotnet --list-sdks` doesn't show 10.x.
 
 ```sh
-latest=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo v1.0.0); latest=${latest#v}
+latest=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo v0.1.0); latest=${latest#v}
 IFS=. read -r a b c _ <<< "$latest"
 V="$a.$b.$c.$((100 + $(git rev-list --count HEAD)))"
 dotnet publish Jellyfin.Plugin.AccountRequests/Jellyfin.Plugin.AccountRequests.csproj -c Release -o <scratch>/dist \
@@ -50,6 +50,8 @@ To install a test build by hand:
 - Turnstile: `ACCOUNTREQUESTS_TEST_TURNSTILE_URL` points the server-side check at a fake siteverify. Cloudflare's test keys (site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`, token `XXXX.DUMMY.TOKEN.XXXX`) work against the real service. Where challenges.cloudflare.com is blocked, stub `api.js` in Playwright with `page.route`.
 
 ## Releases
+
+- Versions below 1.0.0 (v0.x) are beta releases, listed in the KyleRobi Beta catalog. v1.0.0 is the first production release, so it always updates beta installs.
 
 - Releases are made by the maintainer from GitHub, after the PR is merged: a new tag `vX.Y.Z` targeting the latest `main`.
 - Don't delete or recreate a release after the workflow has run: the zip is attached to the original release, so a recreated one has no download and Jellyfin fails to install it.

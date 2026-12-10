@@ -43,9 +43,9 @@ jobs:
             IFS=. read -r a b c d <<< "$v"
             v="${a:-1}.${b:-0}.${c:-0}.${d:-0}"
           else
-            latest="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo v1.0.0)"
+            latest="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo v0.1.0)"
             latest="${latest#v}"
-            if [[ ! "$latest" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]]; then latest="1.0.0"; fi
+            if [[ ! "$latest" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]]; then latest="0.1.0"; fi
             IFS=. read -r a b c _ <<< "$latest"
             v="${a:-1}.${b:-0}.${c:-0}.$((100 + $(git rev-list --count HEAD)))"
           fi

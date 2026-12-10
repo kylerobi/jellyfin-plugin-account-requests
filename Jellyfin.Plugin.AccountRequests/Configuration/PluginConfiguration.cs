@@ -1,0 +1,143 @@
+using MediaBrowser.Model.Plugins;
+
+namespace Jellyfin.Plugin.AccountRequests.Configuration;
+
+public class PluginConfiguration : BasePluginConfiguration
+{
+    // ---- Sign-up ----
+
+    /// <summary>When off, the sign-up page says requests are closed and new requests are refused.</summary>
+    public bool AcceptRequests { get; set; } = true;
+
+    /// <summary>Address people open Jellyfin on, used in emails and links (e.g. https://jellyfin.example.com).</summary>
+    public string PublicUrl { get; set; } = string.Empty;
+
+    public string SignupTitle { get; set; } = "Request an account";
+
+    public string SignupIntro { get; set; } = "Fill this in and the server owner will review your request. You'll be able to sign in once it's approved.";
+
+    public int MinPasswordLength { get; set; } = 8;
+
+    /// <summary>New requests are refused while this many are waiting.</summary>
+    public int MaxPendingRequests { get; set; } = 25;
+
+    /// <summary>Requests one address (IP) can send per hour.</summary>
+    public int MaxRequestsPerHour { get; set; } = 3;
+
+    /// <summary>Extra email domains to refuse, one per line (on top of the built-in throwaway list).</summary>
+    public string BlockedEmailDomains { get; set; } = string.Empty;
+
+    /// <summary>If set, only these email domains are accepted, one per line.</summary>
+    public string AllowedEmailDomains { get; set; } = string.Empty;
+
+    /// <summary>Extra names to refuse, one per line ("john doe" or just "test").</summary>
+    public string BlockedNames { get; set; } = string.Empty;
+
+    // ---- CAPTCHA (Cloudflare Turnstile) ----
+
+    public bool CaptchaEnabled { get; set; }
+
+    public string TurnstileSiteKey { get; set; } = string.Empty;
+
+    public string TurnstileSecretKey { get; set; } = string.Empty;
+
+    // ---- Sign-in page link ----
+
+    public bool ShowLoginLink { get; set; } = true;
+
+    public string LoginLinkText { get; set; } = "Don't have an account? Request one";
+
+    // ---- Default permissions for approved accounts ----
+
+    /// <summary>When set, approved accounts copy this user's permissions and settings instead of the options below.</summary>
+    public string TemplateUserId { get; set; } = string.Empty;
+
+    public bool EnableAllFolders { get; set; }
+
+    public string[] EnabledFolders { get; set; } = Array.Empty<string>();
+
+    public bool EnableContentDownloading { get; set; }
+
+    public bool EnableRemoteAccess { get; set; } = true;
+
+    public bool EnableLiveTvAccess { get; set; }
+
+    public bool EnableVideoTranscoding { get; set; } = true;
+
+    public bool EnableAudioTranscoding { get; set; } = true;
+
+    public bool EnablePublicSharing { get; set; }
+
+    public bool EnableSyncPlay { get; set; } = true;
+
+    public bool HideFromLoginScreen { get; set; } = true;
+
+    public int MaxActiveSessions { get; set; }
+
+    /// <summary>Remote streaming limit in Mbps; 0 means no limit.</summary>
+    public int RemoteBitrateLimitMbps { get; set; }
+
+    // ---- Seerr ----
+
+    public bool SeerrEnabled { get; set; }
+
+    public string SeerrUrl { get; set; } = string.Empty;
+
+    public string SeerrApiKey { get; set; } = string.Empty;
+
+    /// <summary>When true, Seerr's own default permissions are kept and <see cref="SeerrPermissions"/> is ignored.</summary>
+    public bool SeerrUseOwnDefaults { get; set; } = true;
+
+    public long SeerrPermissions { get; set; } = 32;
+
+    public bool SeerrSetEmail { get; set; } = true;
+
+    // ---- Email ----
+
+    public string SmtpHost { get; set; } = string.Empty;
+
+    public int SmtpPort { get; set; } = 587;
+
+    public bool SmtpUseTls { get; set; } = true;
+
+    public string SmtpUsername { get; set; } = string.Empty;
+
+    public string SmtpPassword { get; set; } = string.Empty;
+
+    public string SmtpFromAddress { get; set; } = string.Empty;
+
+    public string SmtpFromName { get; set; } = "Jellyfin";
+
+    public bool EmailOnApprove { get; set; }
+
+    public string ApproveSubject { get; set; } = "Your Jellyfin account is ready";
+
+    public string ApproveBody { get; set; } =
+        "<p>Hi {firstName},</p>\n<p>Your account on {serverName} has been approved. You can sign in now with the username <strong>{username}</strong> and the password you chose.</p>\n<p><a href=\"{serverUrl}\">Open Jellyfin</a></p>\n<p>New here? <a href=\"{welcomeUrl}\">Read the welcome guide</a>.</p>";
+
+    public bool EmailOnDeny { get; set; }
+
+    public string DenySubject { get; set; } = "Your Jellyfin account request";
+
+    public string DenyBody { get; set; } =
+        "<p>Hi {firstName},</p>\n<p>Sorry, your request for an account on {serverName} wasn't approved.</p>\n<p>{reason}</p>";
+
+    /// <summary>If set, an email goes here whenever a new request comes in.</summary>
+    public string AdminNotifyEmail { get; set; } = string.Empty;
+
+    // ---- Welcome guide ----
+
+    public bool WelcomeEnabled { get; set; }
+
+    /// <summary>Show the welcome guide right after someone sends a request.</summary>
+    public bool WelcomeAfterRequest { get; set; } = true;
+
+    public List<WelcomeStep> WelcomeSteps { get; set; } = new();
+}
+
+public class WelcomeStep
+{
+    public string Title { get; set; } = string.Empty;
+
+    public string Markdown { get; set; } = string.Empty;
+}

@@ -1,0 +1,57 @@
+# Account Requests for Jellyfin
+
+Lets people ask for an account from Jellyfin's sign-in page. You approve or deny each request in the Dashboard, and approved accounts are set up for you.
+
+- **Request an account** link on the sign-in page, opening a two-step form: name and email first, then username and password (with confirmation). The form is built so password managers save the new login.
+- **Input checks:** real-looking names only (no John/Jane Doe, "Test User", single letters or keyboard mashing), valid emails only, no throwaway inboxes (mailinator, yopmail, example.com and others). You can add your own blocked names and domains, or allow only certain email domains.
+- **Approve or deny** in Dashboard → Account Requests. Denying deletes the held account; you can give a reason.
+- **Default permissions:** pick the libraries and permissions new accounts get, or copy them from an existing user.
+- **Seerr / Jellyseerr:** approved people get a Seerr account straight away, with their email and the Seerr permissions you choose.
+- **Emails (optional):** approval and denial emails, each switched on separately, with editable subject and message. Optionally an email to you when a request comes in.
+- **Welcome guide:** steps written in Markdown, shown after someone sends a request and linked from the approval email. Import your steps from Wizarr's wizard export.
+- **Spam protection:** an optional Cloudflare Turnstile "I'm not a robot" check, limits on requests per hour per IP and on how many can wait at once, and a hidden spam trap.
+
+Requires **Jellyfin 12**.
+
+## Install
+
+1. In Jellyfin, open **Dashboard → Plugins → Repositories** (Catalog → ⚙ on some versions) and add:
+   - Name: `KyleRobi`
+   - URL: `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest.json`
+2. Install **Account Requests** from the catalog and restart Jellyfin.
+3. Open **Dashboard → Account Requests** and go through the tabs, then press **Save**.
+
+## How it works
+
+When someone sends a request, the plugin creates their Jellyfin user straight away but **disabled and hidden**, with the password they chose. That way their password is never stored by the plugin and nobody else can take the username while the request waits. These held users show up in Dashboard → Users as disabled.
+
+- **Approve** enables the user and applies your default permissions (or copies them from the user you picked), then creates the Seerr account and sends the email if those are switched on. If Seerr or email fails, the approval still goes through and the request shows a **Retry Seerr** or **Resend email** button.
+- **Deny** deletes the held user (only if it's still disabled) and sends the denial email if switched on.
+
+The sign-in link is added to the bottom of the login disclaimer (Dashboard → General → Branding → Login disclaimer); anything else there is kept. The sign-up page is also at `/AccountRequests/Signup` and the welcome guide at `/AccountRequests/Welcome`, so you can share those links directly. Before uninstalling the plugin, untick **Show a "Request an account" link** and save, so the link is taken off the sign-in page.
+
+### CAPTCHA (Cloudflare Turnstile)
+
+Free, and you don't need to use Cloudflare for anything else. In the Cloudflare dashboard open **Turnstile → Add widget**, enter the hostname people use to reach Jellyfin, choose **Managed**, then paste the site key and secret key on the **Sign-up page** tab and tick the box. The ⓘ next to the heading has the same steps. Jellyfin must be able to reach `challenges.cloudflare.com`; if it can't, sign-ups are refused rather than let through.
+
+### Seerr
+
+Enter Seerr's address as Jellyfin reaches it (for example `http://seerr:5055` on the same Docker network) and its API key (Seerr → Settings → General). Seerr must already be connected to this Jellyfin server. Choose whether to keep Seerr's own default permissions or set specific ones.
+
+### Email
+
+Any SMTP server that supports STARTTLS on port 587 (Gmail, iCloud, Outlook, Fastmail, your own). Use an app password where your provider requires one. Port 465 (TLS on connect) isn't supported.
+
+Placeholders for subjects and messages: `{firstName}` `{lastName}` `{username}` `{email}` `{serverName}` `{serverUrl}` `{welcomeUrl}` `{seerrUrl}` `{reason}`.
+
+### Welcome guide and Wizarr
+
+Write steps in Markdown. Extras: `[[button:Text|https://link]]` makes a button, a line with `|||` starts and ends a box, and `{serverUrl}`, `{serverName}`, `{seerrUrl}` are filled in.
+
+To bring over your Wizarr steps, export them in Wizarr (Settings → Wizard → Export) and pick the `.json` file on the Welcome guide tab. Wizarr's translation tags and button widgets are converted.
+
+## Build
+
+```sh
+./build.sh   # uses the .NET 10 SDK Docker image; output in dist/
+```

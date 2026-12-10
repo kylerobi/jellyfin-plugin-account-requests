@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Account Requests</title>
+</head>
+<body>
+<div id="AccountRequestsPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox,emby-textarea">
+    <div data-role="content">
+        <div class="content-primary">
+            <style>
+                #AccountRequestsPage .ar-tabs { display: flex; flex-wrap: wrap; gap: .4em; margin: 0 0 1.5em; }
+                #AccountRequestsPage .ar-tabs button { margin: 0; }
+                #AccountRequestsPage .ar-tabs button.ar-on { background: #00a4dc; color: #fff; }
+                #AccountRequestsPage .ar-tab { display: none; }
+                #AccountRequestsPage .ar-tab.ar-on { display: block; }
+                #AccountRequestsPage .ar-msg { margin: .8em 0; min-height: 1.2em; }
+                #AccountRequestsPage .ar-err { color: #ff6b6b; }
+                #AccountRequestsPage .ar-ok { color: #52b54b; }
+                #AccountRequestsPage .ar-req { border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: .9em 1.1em; margin: 0 0 .8em; background: rgba(255,255,255,.03); }
+                #AccountRequestsPage .ar-req h3 { margin: 0 0 .2em; font-weight: 500; }
+                #AccountRequestsPage .ar-req .ar-meta { opacity: .75; font-size: .9em; }
+                #AccountRequestsPage .ar-req .ar-btns { margin-top: .7em; display: flex; flex-wrap: wrap; gap: .5em; align-items: center; }
+                #AccountRequestsPage .ar-req .ar-btns button { margin: 0; }
+                #AccountRequestsPage .ar-pill { display: inline-block; padding: .05em .6em; border-radius: 1em; font-size: .8em; margin-left: .4em; vertical-align: middle; }
+                #AccountRequestsPage .ar-pill.Pending { background: #b58900; color: #000; }
+                #AccountRequestsPage .ar-pill.Approved { background: #52b54b; color: #000; }
+                #AccountRequestsPage .ar-pill.Denied { background: #cc3333; color: #fff; }
+                #AccountRequestsPage .ar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 1em; }
+                #AccountRequestsPage .ar-step { border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: .8em 1em; margin: 0 0 1em; }
+                #AccountRequestsPage .inputLabel { display: block; margin-bottom: .3em; }
+                #AccountRequestsPage textarea { width: 100%; box-sizing: border-box; background: #292929; color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: .2em; padding: .5em; font: inherit; }
+                #AccountRequestsPage .ar-step textarea { width: 100%; min-height: 10em; font-family: monospace; box-sizing: border-box; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; padding: .5em; }
+                #AccountRequestsPage a#WelcomeUrl { color: #00a4dc; }
+                #AccountRequestsPage .ar-step .ar-btns button { margin: 0 .4em 0 0; }
+                #AccountRequestsPage .ar-preview { border: 1px dashed rgba(255,255,255,.2); border-radius: 8px; padding: .5em 1.2em; margin-top: .6em; }
+                #AccountRequestsPage .ar-preview .ar-btn { display: inline-block; padding: .5em 1em; background: #00a4dc; color: #fff; border-radius: 6px; text-decoration: none; margin: .3em .3em .3em 0; }
+                #AccountRequestsPage .ar-preview .ar-box { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: .2em 1em; margin: .8em 0; }
+                #AccountRequestsPage .ar-code { width: 100%; box-sizing: border-box; font-family: monospace; }
+                #AccountRequestsPage h2.sectionTitle { margin-top: 1.6em; }
+                #AccountRequestsPage .arInfo { position: relative; display: inline-flex; align-items: center; vertical-align: middle; margin-left: .35em; cursor: help; opacity: .7; font-size: 1rem; line-height: 1; font-weight: normal; }
+                #AccountRequestsPage .arInfo:hover, #AccountRequestsPage .arInfo:focus-visible, #AccountRequestsPage .arInfo.open { opacity: 1; }
+                #AccountRequestsPage .arInfo:focus-visible { outline: 2px solid #00a4dc; outline-offset: 2px; border-radius: 50%; }
+                #AccountRequestsPage .arInfo > .material-icons { font-size: 1.15em; }
+                #AccountRequestsPage .arInfoPopup { display: none; position: absolute; left: -.5em; top: calc(100% + 6px); z-index: 1000; width: max-content; max-width: min(30em, 85vw); padding: .7em .9em; background: #202020; color: #eee; border: 1px solid rgba(255,255,255,.2); border-radius: .4em; box-shadow: 0 4px 14px rgba(0,0,0,.5); font-size: .85rem; line-height: 1.45; text-align: left; white-space: normal; cursor: auto; }
+                #AccountRequestsPage .arInfo:hover > .arInfoPopup, #AccountRequestsPage .arInfo:focus-within > .arInfoPopup, #AccountRequestsPage .arInfo.open > .arInfoPopup { display: block; }
+                #AccountRequestsPage .ar-more { display: none; }
+                #AccountRequestsPage .arInfoPopup ol { margin: .5em 0; padding-left: 1.4em; }
+                #AccountRequestsPage .arInfoPopup li { margin: .25em 0; }
+                #AccountRequestsPage .arInfoPopup a { color: #00a4dc; }
+                #AccountRequestsPage .ar-deny { display: flex; gap: .5em; align-items: center; flex: 1 1 100%; }
+                #AccountRequestsPage .ar-deny input { flex: 1; padding: .5em; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; }
+            </style>
+
+            <div class="ar-tabs" id="Tabs">
+                <button is="emby-button" type="button" class="raised emby-button ar-on" data-tab="requests"><span>Requests <span id="PendingBadge"></span></span></button>
+                <button is="emby-button" type="button" class="raised emby-button" data-tab="signup"><span>Sign-up page</span></button>
+                <button is="emby-button" type="button" class="raised emby-button" data-tab="defaults"><span>New account permissions</span></button>
+                <button is="emby-button" type="button" class="raised emby-button" data-tab="seerr"><span>Seerr</span></button>
+                <button is="emby-button" type="button" class="raised emby-button" data-tab="email"><span>Email</span></button>
+                <button is="emby-button" type="button" class="raised emby-button" data-tab="welcome"><span>Welcome guide</span></button>
+            </div>
+
+            <!-- ============ Requests ============ -->
+            <div class="ar-tab ar-on" data-tab="requests">
+                <h2 class="sectionTitle" style="margin-top:0">Waiting for you</h2>
+                <div id="PendingList"></div>
+                <div class="ar-msg" id="RequestsMsg"></div>
+                <h2 class="sectionTitle">History</h2>
+                <div id="HistoryList"></div>
+            </div>
+
+            <form id="AccountRequestsForm">
+            <!-- ============ Sign-up page ============ -->
+            <div class="ar-tab" data-tab="signup">
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" data-key="AcceptRequests" />
+                    <span>Take account requests</span>
+                </label>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" data-key="ShowLoginLink" />
+                    <span>Show a "Request an account" link on the sign-in page</span>
+                </label>
+                <div class="ar-more">Adds the link to the bottom of Jellyfin's login disclaimer (Dashboard → General → Branding → Login disclaimer). Anything else you have there is kept. Untick this and save before uninstalling the plugin, so the link is taken off.</div>
+                <div class="fieldDescription"><span id="LoginLinkStatus"></span></div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" data-key="LoginLinkText" label="Link text" />
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="SignupUrl" label="Sign-up page address" readonly />
+                    <div class="fieldDescription">You can also share this link directly.</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" data-key="PublicUrl" label="Public Jellyfin address" placeholder="https://jellyfin.example.com" />
+                    <div class="fieldDescription">Used for links in emails.</div>
+                    <div class="ar-more">The address people open Jellyfin on, such as https://jellyfin.example.com. It's used for links in emails and the welcome guide. Leave it blank to use the address of whoever's looking at the page.</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" data-key="SignupTitle" label="Page title" />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel">Intro text</label><textarea data-key="SignupIntro" rows="3"></textarea>
+                </div>
+
+                <h2 class="sectionTitle">"I'm not a robot" check (optional)<span class="arInfo" role="button" tabindex="0" aria-label="How to set this up" aria-expanded="false" aria-describedby="CaptchaHelp"><span class="material-icons info" aria-hidden="true"></span><span class="arInfoPopup" id="CaptchaHelp" role="tooltip">
+                    <strong>Setting up Cloudflare Turnstile</strong> (free; your domain doesn't need to be on Cloudflare)
+                    <ol>
+                        <li>Sign in at <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">dash.cloudflare.com → Turnstile</a> (make a free account if you don't have one).</li>
+                        <li>Press <em>Add widget</em>. Give it any name, e.g. Jellyfin sign-up.</li>
+                        <li>Under <em>Hostnames</em>, add the address people use to reach Jellyfin, without https:// (e.g. jellyfin.example.com). Add any other names you use too.</li>
+                        <li>Leave <em>Widget mode</em> on <em>Managed</em> and press <em>Create</em>.</li>
+                        <li>Copy the <em>Site key</em> and <em>Secret key</em> into the boxes below, tick the box, and press Save.</li>
+                        <li>Open the sign-up page and check that the box appears on the second step.</li>
+                    </ol>
+                    Jellyfin must be able to reach challenges.cloudflare.com. If it can't, sign-ups are refused rather than let through, so untick this to switch it off.
+                </span></span></h2>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" data-key="CaptchaEnabled" id="CaptchaEnabled" />
+                    <span>Require a Cloudflare Turnstile check on the sign-up form</span>
+                </label>
+                <div class="ar-grid" id="CaptchaKeys">
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="TurnstileSiteKey" label="Site key" autocomplete="off" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="password" data-key="TurnstileSecretKey" label="Secret key" autocomplete="off" /></div>
+                </div>
+
+                <h2 class="sectionTitle" id="ChecksHeading">Checks and limits</h2>
+                <div class="ar-grid">
+                    <div class="inputContainer"><input is="emby-input" type="number" min="4" max="128" data-key="MinPasswordLength" label="Minimum password length" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="number" min="1" max="1000" data-key="MaxPendingRequests" label="Most requests waiting at once" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="number" min="0" max="100" data-key="MaxRequestsPerHour" label="Requests per hour from one IP (0 = no limit)" /></div>
+                </div>
+                <div class="fieldDescription">Fake names, invalid emails and throwaway inboxes are already refused. Add your own below, one per line.</div>
+                <div class="ar-more" data-target="ChecksHeading">Already refused: placeholder names like John/Jane Doe, Joe Bloggs and "Test User"; words like test, asdf, admin and none; single letters; names with numbers; one letter repeated (aaaa); badly formed emails; example and test domains; and throwaway inboxes such as mailinator, yopmail, guerrillamail and 10minutemail. A name can be one word ("test") or a first and last name ("mickey mouse"). Domains are written without the @ (e.g. spam.com).</div>
+                <div class="inputContainer"><label class="inputLabel">Also refuse these names (a word, or first and last name)</label><textarea data-key="BlockedNames" rows="3"></textarea></div>
+                <div class="inputContainer"><label class="inputLabel">Also refuse these email domains</label><textarea data-key="BlockedEmailDomains" rows="3"></textarea></div>
+                <div class="inputContainer"><label class="inputLabel">Only allow these email domains (leave blank to allow any)</label><textarea data-key="AllowedEmailDomains" rows="2"></textarea></div>
+            </div>
+
+            <!-- ============ Defaults ============ -->
+            <div class="ar-tab" data-tab="defaults">
+                <p class="fieldDescription" style="margin-top:0">Applied to each account when you approve it, so you don't have to set it up by hand.</p>
+                <div class="selectContainer">
+                    <select is="emby-select" id="TemplateUser" data-key="TemplateUserId" label="Copy permissions from a user (optional)"></select>
+                    <div class="fieldDescription">Or leave this and use the options below.</div>
+                    <div class="ar-more">Pick an existing user set up the way you want new people to be. Approved accounts copy that user's libraries, permissions and settings, such as language and playback preferences. Administrator rights are never copied. While a user is picked, the options below are ignored.</div>
+                </div>
+                <div id="ManualDefaults">
+                    <h2 class="sectionTitle">Libraries</h2>
+                    <label class="checkboxContainer">
+                        <input is="emby-checkbox" type="checkbox" data-key="EnableAllFolders" id="EnableAllFolders" />
+                        <span>All libraries (including ones you add later)</span>
+                    </label>
+                    <div id="FolderList"></div>
+
+                    <h2 class="sectionTitle">Permissions</h2>
+                    <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EnableRemoteAccess" /><span>Allow remote connections</span></label>
+                    <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EnableContentDownloading" /><span>Allow downloads</span></label>
+                    <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EnableVideoTranscoding" /><span>Allow video transcoding</span></label>
+                    <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EnableAudioTranscoding" /><span>Allow audio transcoding</span></label>
+                    <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EnableLiveTvAccess" /><span>Allow Live TV</span></label>
+                    <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EnableSyncPlay" /><span>Allow SyncPlay (watch together)</span></label>
+                    <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EnablePublicSharing" /><span>Allow public sharing</span></label>
+                    <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="HideFromLoginScreen" /><span>Hide from the sign-in screen's user list</span></label>
+                    <div class="ar-grid">
+                        <div class="inputContainer"><input is="emby-input" type="number" min="0" max="50" data-key="MaxActiveSessions" label="Most streams at once (0 = no limit)" /></div>
+                        <div class="inputContainer"><input is="emby-input" type="number" min="0" max="1000" data-key="RemoteBitrateLimitMbps" label="Remote streaming limit, Mbps (0 = none)" /></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ Seerr ============ -->
+            <div class="ar-tab" data-tab="seerr">
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" data-key="SeerrEnabled" />
+                    <span>Create a Seerr account when I approve a request</span>
+                </label>
+                <div class="fieldDescription">Works with Seerr and Jellyseerr.</div>
+                <div class="ar-more">Seerr must already be connected to this Jellyfin server. The account is made when you press Approve, and the person signs in to Seerr with their new Jellyfin username and password. If Seerr can't be reached, the approval still goes through and the request gets a Retry Seerr button.</div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" data-key="SeerrUrl" label="Seerr address" placeholder="http://seerr:5055" />
+                    <div class="fieldDescription">As Jellyfin reaches it.</div>
+                    <div class="ar-more">Use an address this Jellyfin server can reach. If both run in Docker on the same network, use the container name and port (e.g. http://seerr:5055). A public https:// address works too.</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="password" data-key="SeerrApiKey" label="Seerr API key" autocomplete="off" />
+                    <div class="fieldDescription">Seerr → Settings → General → API Key.</div>
+                </div>
+                <button is="emby-button" type="button" id="TestSeerrBtn" class="raised emby-button"><span>Save and test</span></button>
+                <div class="ar-msg" id="SeerrMsg"></div>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="SeerrSetEmail" /><span>Give the Seerr account their email address (for Seerr's own notifications)</span></label>
+
+                <h2 class="sectionTitle">Seerr permissions</h2>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" data-key="SeerrUseOwnDefaults" id="SeerrUseOwnDefaults" />
+                    <span>Use Seerr's default permissions</span>
+                </label>
+                <div class="ar-more">Seerr gives new users the permissions set in Seerr → Settings → Users → Default Permissions. Untick this to choose them here instead.</div>
+                <div id="SeerrPerms" class="ar-grid"></div>
+            </div>
+
+            <!-- ============ Email ============ -->
+            <div class="ar-tab" data-tab="email">
+                <h2 class="sectionTitle" style="margin-top:0">Mail server</h2>
+                <div class="ar-grid">
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpHost" label="SMTP server" placeholder="smtp.example.com" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="number" data-key="SmtpPort" label="Port" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpUsername" label="Username" autocomplete="off" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="password" data-key="SmtpPassword" label="Password (or app password)" autocomplete="new-password" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpFromAddress" label="From address" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpFromName" label="From name" /></div>
+                </div>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="SmtpUseTls" /><span>Use TLS (STARTTLS)</span></label>
+                <div class="fieldDescription">Use port 587 with this on.</div>
+                <div class="ar-more">Most providers (Gmail, iCloud, Outlook, Fastmail) take port 587 with STARTTLS. Port 465 (TLS on connect) isn't supported. Use an app password where your provider needs one; Gmail and iCloud do when two-factor sign-in is on. The From address usually has to be your own address at that provider.</div>
+                <div class="inputContainer" style="margin-top:1em"><input is="emby-input" type="email" id="TestEmailTo" label="Send a test email to" /></div>
+                <button is="emby-button" type="button" id="TestEmailBtn" class="raised emby-button"><span>Save and send test</span></button>
+                <div class="ar-msg" id="EmailMsg"></div>
+
+                <h2 class="sectionTitle">When a request comes in</h2>
+                <div class="inputContainer"><input is="emby-input" type="email" data-key="AdminNotifyEmail" label="Email me at (leave blank for no email)" /></div>
+
+                <h2 class="sectionTitle">Approved</h2>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EmailOnApprove" /><span>Email people when their request is approved</span></label>
+                <div class="inputContainer"><input is="emby-input" type="text" data-key="ApproveSubject" label="Subject" /></div>
+                <div class="inputContainer"><label class="inputLabel">Message (HTML)</label><textarea class="ar-code" data-key="ApproveBody" rows="7"></textarea></div>
+
+                <h2 class="sectionTitle">Denied</h2>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EmailOnDeny" /><span>Email people when their request is denied</span></label>
+                <div class="inputContainer"><input is="emby-input" type="text" data-key="DenySubject" label="Subject" /></div>
+                <div class="inputContainer"><label class="inputLabel">Message (HTML)</label><textarea class="ar-code" data-key="DenyBody" rows="5"></textarea></div>
+                <div class="fieldDescription">Placeholders like {firstName} and {username} are filled in.</div>
+                <div class="ar-more">{firstName} {lastName} {username} {email}: the person's details. {serverName}: your server's name. {serverUrl}: the public Jellyfin address. {welcomeUrl}: the welcome guide. {seerrUrl}: the Seerr address. {reason}: what you typed when denying. They work in the subject and message of both emails.</div>
+            </div>
+
+            <!-- ============ Welcome guide ============ -->
+            <div class="ar-tab" data-tab="welcome">
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="WelcomeEnabled" /><span>Turn on the welcome guide</span></label>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="WelcomeAfterRequest" /><span>Offer it right after someone sends a request</span></label>
+                <div class="fieldDescription">Guide address: <a id="WelcomeUrl" target="_blank" rel="noopener"></a></div>
+                <div class="ar-more">People can open the guide right after sending a request (if that's ticked), and the approval email links to it with {welcomeUrl}. You can also share the address directly.</div>
+                <h2 class="sectionTitle">Import from Wizarr</h2>
+                <div class="fieldDescription">Pick a Wizarr wizard export (.json).</div>
+                <div class="ar-more">In Wizarr open Settings → Wizard, then export your Jellyfin steps or a bundle. Pick that .json file here. The imported steps are added after your current ones; Wizarr's translation tags and buttons are converted. Check them, then press Save.</div>
+                <input type="file" id="WizarrFile" accept=".json,application/json" style="margin:.6em 0" />
+                <div class="ar-msg" id="WelcomeMsg"></div>
+                <h2 class="sectionTitle">Steps</h2>
+                <div class="fieldDescription">Written in Markdown, with a live preview.</div>
+                <div class="ar-more"># Heading, **bold**, *italic*, [link text](https://…), - lists, 1. numbered lists, ![image](https://…). Extras: [[button:Download apps|https://jellyfin.org/downloads]] makes a button; a line with just ||| starts a box and another ends it; {serverUrl}, {serverName} and {seerrUrl} are filled in.</div>
+                <div id="StepList" style="margin-top:1em"></div>
+                <button is="emby-button" type="button" id="AddStepBtn" class="raised emby-button"><span>Add a step</span></button>
+            </div>
+
+            <div style="margin-top:2em" id="SaveRow">
+                <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Save</span></button>
+            </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            var pluginId = 'e7320961-a331-4df7-83c5-419a2475020b';
+            var page = document.querySelector('#AccountRequestsPage');
+            var config = null;
+            var steps = [];
+
+            // Seerr permission bits (seerr server/lib/permissions.ts). Admin-level ones are left out on purpose.
+            var SEERR = [
+                [32, 'Request (movies and series)'], [262144, 'Request movies'], [524288, 'Request series'],
+                [128, 'Auto-approve all'], [256, 'Auto-approve movies'], [512, 'Auto-approve series'],
+                [1024, 'Request 4K'], [2048, 'Request 4K movies'], [4096, 'Request 4K series'],
+                [32768, 'Auto-approve 4K'], [65536, 'Auto-approve 4K movies'], [131072, 'Auto-approve 4K series'],
+                [8192, 'Advanced requests'], [16384, 'View requests'], [67108864, 'View recently added'],
+                [134217728, 'View watchlists'], [8388608, 'Auto-request from watchlist'], [16777216, 'Auto-request movies'],
+                [33554432, 'Auto-request series'], [4194304, 'Report issues'], [2097152, 'View issues'],
+                [1073741824, 'View blocklist']
+            ];
+
+            function $(id) { return page.querySelector('#' + id); }
+            function all(sel) { return Array.prototype.slice.call(page.querySelectorAll(sel)); }
+            function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+            function pick(o, k) { return o[k] !== undefined ? o[k] : o[k.charAt(0).toLowerCase() + k.slice(1)]; }
+
+            function api(method, path, body) {
+                var opts = { type: method, url: ApiClient.getUrl(path), dataType: 'json' };
+                if (body !== undefined) { opts.data = JSON.stringify(body); opts.contentType = 'application/json'; }
+                return ApiClient.ajax(opts);
+            }
+
+            function errorText(err) {
+                if (err && typeof err.json === 'function') {
+                    return err.json().then(function (j) { return (j && (j.Error || j.error || j.detail || j.title)) || 'Request failed.'; }, function () { return 'Request failed (' + err.status + ').'; });
+                }
+                return Promise.resolve((err && err.message) || 'Request failed.');
+            }
+
+            function say(id, text, kind) {
+                var el = $(id);
+                el.className = 'ar-msg fieldDescription' + (kind ? ' ar-' + kind : '');
+                el.textContent = text;
+            }
+
+            function loadMarkdown() {
+                if (window.AccountRequestsMarkdown) return Promise.resolve();
+                return new Promise(function (resolve) {
+                    var s = document.createElement('script');
+                    s.src = ApiClient.getUrl('AccountRequests/Assets/markdown.js');
+                    s.onload = resolve; s.onerror = resolve;
+                    document.head.appendChild(s);
+                });
+            }
+
+            // ---------- tabs ----------
+            all('#Tabs button').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var t = b.getAttribute('data-tab');
+                    all('#Tabs button').forEach(function (x) { x.classList.toggle('ar-on', x === b); });
+                    all('.ar-tab').forEach(function (x) { x.classList.toggle('ar-on', x.getAttribute('data-tab') === t); });
+                    $('SaveRow').style.display = t === 'requests' ? 'none' : '';
+                    if (t === 'requests') loadRequests();
+                });
+            });
+
+            // ---------- requests ----------
+            function when(d) { return d ? new Date(d).toLocaleString() : ''; }
+
+            function card(r) {
+                var status = pick(r, 'Status'), id = pick(r, 'Id');
+                var name = (pick(r, 'FirstName') || '') + ' ' + (pick(r, 'LastName') || '');
+                var html = '<div class="ar-req" data-id="' + esc(id) + '">' +
+                    '<h3>' + esc(name) + '<span class="ar-pill ' + esc(status) + '">' + esc(status) + '</span></h3>' +
+                    '<div class="ar-meta">Username <strong>' + esc(pick(r, 'Username')) + '</strong> · ' + esc(pick(r, 'Email')) + '</div>' +
+                    '<div class="ar-meta">Asked ' + esc(when(pick(r, 'CreatedUtc'))) +
+                    (pick(r, 'DecidedUtc') ? ' · ' + esc(status.toLowerCase()) + ' ' + esc(when(pick(r, 'DecidedUtc'))) + (pick(r, 'DecidedBy') ? ' by ' + esc(pick(r, 'DecidedBy')) : '') : '') + '</div>';
+                if (pick(r, 'DenyReason')) html += '<div class="ar-meta">Reason: ' + esc(pick(r, 'DenyReason')) + '</div>';
+                if (status === 'Approved' && config && config.SeerrEnabled) {
+                    html += pick(r, 'SeerrUserId') ? '<div class="ar-meta ar-ok">Seerr account created</div>'
+                        : '<div class="ar-meta ar-err">Seerr: ' + esc(pick(r, 'SeerrError') || 'not created') + '</div>';
+                }
+                var mail = pick(r, 'EmailResult');
+                if (mail) html += mail === 'sent' ? '<div class="ar-meta ar-ok">Email sent</div>' : '<div class="ar-meta ar-err">Email failed: ' + esc(mail) + '</div>';
+                html += '<div class="ar-btns">';
+                if (status === 'Pending') {
+                    html += '<button is="emby-button" type="button" class="raised button-submit emby-button" data-act="approve"><span>Approve</span></button>' +
+                        '<button is="emby-button" type="button" class="raised emby-button" data-act="deny"><span>Deny</span></button>';
+                } else {
+                    if (status === 'Approved' && config && config.SeerrEnabled && !pick(r, 'SeerrUserId')) html += '<button is="emby-button" type="button" class="raised emby-button" data-act="seerr"><span>Retry Seerr</span></button>';
+                    html += '<button is="emby-button" type="button" class="raised emby-button" data-act="email"><span>' + (mail ? 'Resend' : 'Send') + ' ' + (status === 'Approved' ? 'approval' : 'denial') + ' email</span></button>';
+                    html += '<button is="emby-button" type="button" class="raised emby-button" data-act="forget"><span>Remove from list</span></button>';
+                }
+                return html + '</div></div>';
+            }
+
+            function loadRequests() {
+                return api('GET', 'AccountRequests/Requests').then(function (list) {
+                    var pending = list.filter(function (r) { return pick(r, 'Status') === 'Pending'; });
+                    var done = list.filter(function (r) { return pick(r, 'Status') !== 'Pending'; });
+                    $('PendingList').innerHTML = pending.length ? pending.map(card).join('') : '<p class="fieldDescription">No requests waiting.</p>';
+                    $('HistoryList').innerHTML = done.length ? done.map(card).join('') : '<p class="fieldDescription">Nothing yet.</p>';
+                    $('PendingBadge').textContent = pending.length ? '(' + pending.length + ')' : '';
+                }, function (err) { return errorText(err).then(function (t) { say('RequestsMsg', t, 'err'); }); });
+            }
+
+            function act(id, path, body, busy) {
+                say('RequestsMsg', busy);
+                return api(path === 'forget' ? 'DELETE' : 'POST', path === 'forget' ? 'AccountRequests/Requests/' + id : 'AccountRequests/Requests/' + id + '/' + path, body)
+                    .then(function (r) {
+                        var msg = 'Done.';
+                        if (r && path === 'Approve') {
+                            msg = 'Approved ' + pick(r, 'Username') + '.';
+                            if (config.SeerrEnabled) msg += pick(r, 'SeerrUserId') ? ' Seerr account created.' : ' Seerr account failed: ' + (pick(r, 'SeerrError') || 'unknown') + '.';
+                        } else if (r && path === 'Deny') {
+                            msg = 'Denied ' + pick(r, 'Username') + ' and removed the account.';
+                        }
+                        var mail = r && pick(r, 'EmailResult');
+                        if (mail && path !== 'forget') msg += mail === 'sent' ? ' Email sent.' : ' Email failed: ' + mail;
+                        say('RequestsMsg', msg, mail && mail !== 'sent' ? 'err' : 'ok');
+                    }, function (err) { return errorText(err).then(function (t) { say('RequestsMsg', t, 'err'); }); })
+                    .then(loadRequests);
+            }
+
+            $('PendingList').parentNode.addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-act]');
+                if (!btn) return;
+                var box = btn.closest('.ar-req'), id = box.getAttribute('data-id'), a = btn.getAttribute('data-act');
+                if (a === 'approve') { btn.disabled = true; act(id, 'Approve', undefined, 'Approving…'); }
+                else if (a === 'deny') {
+                    if (box.querySelector('.ar-deny')) return;
+                    var row = document.createElement('div');
+                    row.className = 'ar-deny';
+                    row.innerHTML = '<input type="text" maxlength="500" placeholder="Reason (optional, goes in the email as {reason})">' +
+                        '<button is="emby-button" type="button" class="raised emby-button" data-act="deny-go"><span>Deny and delete account</span></button>';
+                    btn.parentNode.appendChild(row);
+                    row.querySelector('input').focus();
+                }
+                else if (a === 'deny-go') { btn.disabled = true; act(id, 'Deny', { Reason: box.querySelector('.ar-deny input').value }, 'Denying…'); }
+                else if (a === 'seerr') { btn.disabled = true; act(id, 'RetrySeerr', undefined, 'Creating Seerr account…'); }
+                else if (a === 'email') { btn.disabled = true; act(id, 'ResendEmail', undefined, 'Sending…'); }
+                else if (a === 'forget') { act(id, 'forget', undefined, 'Removing…'); }
+            });
+
+            // ---------- settings ----------
+            function renderFolders(folders) {
+                var on = (config.EnabledFolders || []).map(function (x) { return String(x).replace(/-/g, '').toLowerCase(); });
+                $('FolderList').innerHTML = folders.map(function (f) {
+                    var id = pick(f, 'ItemId');
+                    return '<label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" class="ar-folder" value="' + esc(id) + '"' +
+                        (on.indexOf(String(id).replace(/-/g, '').toLowerCase()) >= 0 ? ' checked' : '') + ' /><span>' + esc(pick(f, 'Name')) + '</span></label>';
+                }).join('') || '<p class="fieldDescription">No libraries found.</p>';
+                syncFolders();
+            }
+
+            function syncFolders() {
+                var allOn = $('EnableAllFolders').checked;
+                all('.ar-folder').forEach(function (c) { c.disabled = allOn; });
+                $('ManualDefaults').style.opacity = $('TemplateUser').value ? '.45' : '';
+            }
+
+            function renderSeerrPerms() {
+                var v = Number(config.SeerrPermissions) || 0;
+                $('SeerrPerms').innerHTML = SEERR.map(function (p) {
+                    return '<label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" class="ar-perm" value="' + p[0] + '"' + ((v & p[0]) === p[0] ? ' checked' : '') + ' /><span>' + esc(p[1]) + '</span></label>';
+                }).join('');
+                syncSeerr();
+            }
+
+            function syncSeerr() { $('SeerrPerms').style.opacity = $('SeerrUseOwnDefaults').checked ? '.45' : ''; all('.ar-perm').forEach(function (c) { c.disabled = $('SeerrUseOwnDefaults').checked; }); }
+
+            function renderSteps() {
+                var md = window.AccountRequestsMarkdown;
+                var vars = { serverUrl: (config.PublicUrl || location.origin).replace(/\/$/, ''), serverName: 'Jellyfin', seerrUrl: config.SeerrUrl || '' };
+                $('StepList').innerHTML = steps.map(function (s, i) {
+                    return '<div class="ar-step" data-i="' + i + '">' +
+                        '<div class="inputContainer"><input is="emby-input" type="text" class="ar-step-title" label="Step ' + (i + 1) + ' title" value="' + esc(s.Title) + '" /></div>' +
+                        '<textarea class="ar-step-md" rows="10">' + esc(s.Markdown) + '</textarea>' +
+                        '<div class="ar-btns" style="margin-top:.5em">' +
+                        '<button is="emby-button" type="button" class="raised emby-button" data-step="up"' + (i === 0 ? ' disabled' : '') + '><span>Move up</span></button>' +
+                        '<button is="emby-button" type="button" class="raised emby-button" data-step="down"' + (i === steps.length - 1 ? ' disabled' : '') + '><span>Move down</span></button>' +
+                        '<button is="emby-button" type="button" class="raised emby-button" data-step="delete"><span>Delete</span></button></div>' +
+                        '<div class="ar-preview">' + (md ? md.render(s.Markdown, vars) : '') + '</div></div>';
+                }).join('') || '<p class="fieldDescription">No steps yet.</p>';
+            }
+
+            function readSteps() {
+                all('.ar-step').forEach(function (el) {
+                    var i = +el.getAttribute('data-i');
+                    steps[i] = { Title: el.querySelector('.ar-step-title').value, Markdown: el.querySelector('.ar-step-md').value };
+                });
+            }
+
+            $('StepList').addEventListener('input', function (e) {
+                if (!e.target.classList.contains('ar-step-md')) return;
+                var el = e.target.closest('.ar-step'), md = window.AccountRequestsMarkdown;
+                var vars = { serverUrl: (config.PublicUrl || location.origin).replace(/\/$/, ''), serverName: 'Jellyfin', seerrUrl: config.SeerrUrl || '' };
+                if (md) el.querySelector('.ar-preview').innerHTML = md.render(e.target.value, vars);
+            });
+
+            $('StepList').addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-step]');
+                if (!btn) return;
+                readSteps();
+                var i = +btn.closest('.ar-step').getAttribute('data-i'), a = btn.getAttribute('data-step');
+                if (a === 'up' && i > 0) steps.splice(i - 1, 0, steps.splice(i, 1)[0]);
+                if (a === 'down' && i < steps.length - 1) steps.splice(i + 1, 0, steps.splice(i, 1)[0]);
+                if (a === 'delete') steps.splice(i, 1);
+                renderSteps();
+            });
+
+            $('AddStepBtn').addEventListener('click', function () {
+                readSteps();
+                steps.push({ Title: 'New step', Markdown: 'Write something here.' });
+                renderSteps();
+            });
+
+            $('WizarrFile').addEventListener('change', function () {
+                var f = this.files && this.files[0];
+                if (!f) return;
+                var input = this;
+                f.text().then(function (text) {
+                    readSteps();
+                    var imported = window.AccountRequestsMarkdown.convertWizarr(text);
+                    steps = steps.concat(imported);
+                    renderSteps();
+                    say('WelcomeMsg', 'Imported ' + imported.length + ' step' + (imported.length === 1 ? '' : 's') + '. Check them, then press Save.', 'ok');
+                }).catch(function (e) {
+                    say('WelcomeMsg', 'Could not import: ' + e.message, 'err');
+                }).then(function () { input.value = ''; });
+            });
+
+            // Info popups: hover or focus shows them; a tap keeps one open until a tap elsewhere or Escape.
+            document.addEventListener('click', function (e) {
+                if (!document.body.contains(page)) return;
+                var info = e.target.closest('.arInfo');
+                all('.arInfo.open').forEach(function (o) { if (o !== info) { o.classList.remove('open'); o.setAttribute('aria-expanded', 'false'); } });
+                if (!info || e.target.closest('a') || e.target.closest('.arInfoPopup')) return;
+                e.preventDefault();
+                var open = !info.classList.contains('open');
+                info.classList.toggle('open', open);
+                info.setAttribute('aria-expanded', String(open));
+            }, true);
+            page.addEventListener('keydown', function (e) {
+                var info = e.target.closest && e.target.closest('.arInfo');
+                if (e.key === 'Escape') { all('.arInfo.open').forEach(function (o) { o.classList.remove('open'); o.setAttribute('aria-expanded', 'false'); }); if (info) info.blur(); }
+                else if (info && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); var open = !info.classList.contains('open'); info.classList.toggle('open', open); info.setAttribute('aria-expanded', String(open)); }
+            });
+
+            // Each .ar-more holds a longer explanation; it moves into an ⓘ popup next to its setting's label (or the heading before it).
+            var infoCount = 0;
+            function infoTarget(more) {
+                if (more.getAttribute('data-target')) return $(more.getAttribute('data-target'));
+                var el = more.previousElementSibling;
+                while (el && el.matches('.fieldDescription')) el = el.previousElementSibling;
+                if (el) {
+                    if (el.matches('h2, h3')) return el;
+                    if (el.matches('label.checkboxContainer')) return el.querySelector('span:not(.arInfo):not(.arInfoPopup)') || el;
+                    var l = el.querySelector('label.inputLabel, label.selectLabel, .selectLabel');
+                    if (l) return l;
+                }
+                var box = more.parentElement && more.parentElement.closest('.inputContainer, .selectContainer');
+                return box ? box.querySelector('label.inputLabel, label.selectLabel, .selectLabel') : null;
+            }
+            function infoize() {
+                all('.ar-more').forEach(function (more) {
+                    var target = infoTarget(more);
+                    if (!target) return;
+                    var info = document.createElement('span');
+                    info.className = 'arInfo';
+                    info.setAttribute('role', 'button');
+                    info.setAttribute('tabindex', '0');
+                    info.setAttribute('aria-label', 'More about this setting');
+                    info.setAttribute('aria-expanded', 'false');
+                    var popup = document.createElement('span');
+                    popup.className = 'arInfoPopup';
+                    popup.setAttribute('role', 'tooltip');
+                    popup.id = 'arInfo' + (++infoCount);
+                    info.setAttribute('aria-describedby', popup.id);
+                    popup.innerHTML = more.innerHTML;
+                    info.innerHTML = '<span class="material-icons info" aria-hidden="true"></span>';
+                    info.appendChild(popup);
+                    target.appendChild(info);
+                    more.remove();
+                });
+            }
+
+            function syncCaptcha() { $('CaptchaKeys').style.display = $('CaptchaEnabled').checked ? '' : 'none'; }
+            $('CaptchaEnabled').addEventListener('change', syncCaptcha);
+
+            $('EnableAllFolders').addEventListener('change', syncFolders);
+            $('TemplateUser').addEventListener('change', syncFolders);
+            $('SeerrUseOwnDefaults').addEventListener('change', syncSeerr);
+
+            function fill() {
+                all('[data-key]').forEach(function (el) {
+                    var v = config[el.getAttribute('data-key')];
+                    if (el.type === 'checkbox') el.checked = !!v;
+                    else el.value = v == null ? '' : v;
+                });
+                steps = (config.WelcomeSteps || []).map(function (s) { return { Title: pick(s, 'Title') || '', Markdown: pick(s, 'Markdown') || '' }; });
+                renderSeerrPerms();
+                renderSteps();
+                syncCaptcha();
+            }
+
+            function collect() {
+                all('[data-key]').forEach(function (el) {
+                    var k = el.getAttribute('data-key');
+                    if (el.type === 'checkbox') config[k] = el.checked;
+                    else if (el.type === 'number') config[k] = parseInt(el.value, 10) || 0;
+                    else config[k] = el.value.trim ? el.value.trim() : el.value;
+                });
+                config.EnabledFolders = all('.ar-folder').filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+                config.SeerrPermissions = all('.ar-perm').filter(function (c) { return c.checked; }).reduce(function (a, c) { return a + Number(c.value); }, 0);
+                readSteps();
+                config.WelcomeSteps = steps.filter(function (s) { return s.Title || s.Markdown; });
+            }
+
+            function save() {
+                collect();
+                return ApiClient.updatePluginConfiguration(pluginId, config).then(function (r) {
+                    return api('POST', 'AccountRequests/LoginLink').then(showLoginLink, function () { }).then(function () { return r; });
+                });
+            }
+
+            function showLoginLink(s) {
+                var present = s && pick(s, 'Present');
+                $('LoginLinkStatus').textContent = present ? 'The link is on the sign-in page now.' : 'The link is not on the sign-in page.';
+            }
+
+            $('AccountRequestsForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                save().then(function (r) { Dashboard.processPluginConfigurationUpdateResult(r); }, function () { Dashboard.hideLoadingMsg(); });
+                return false;
+            });
+
+            $('TestSeerrBtn').addEventListener('click', function () {
+                say('SeerrMsg', 'Testing…');
+                save().then(function () { return api('POST', 'AccountRequests/Seerr/Test'); })
+                    .then(function (r) { say('SeerrMsg', pick(r, 'Message'), 'ok'); }, function (err) { return errorText(err).then(function (t) { say('SeerrMsg', t, 'err'); }); });
+            });
+
+            $('TestEmailBtn').addEventListener('click', function () {
+                say('EmailMsg', 'Sending…');
+                save().then(function () { return api('POST', 'AccountRequests/Email/Test', { To: $('TestEmailTo').value }); })
+                    .then(function (r) { say('EmailMsg', pick(r, 'Message'), 'ok'); }, function (err) { return errorText(err).then(function (t) { say('EmailMsg', t, 'err'); }); });
+            });
+
+            page.addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                var signup = ApiClient.getUrl('AccountRequests/Signup');
+                $('SignupUrl').value = signup;
+                var welcome = ApiClient.getUrl('AccountRequests/Welcome');
+                $('WelcomeUrl').href = welcome; $('WelcomeUrl').textContent = welcome;
+                Promise.all([
+                    ApiClient.getPluginConfiguration(pluginId),
+                    api('GET', 'Library/VirtualFolders').catch(function () { return []; }),
+                    ApiClient.getUsers().catch(function () { return []; }),
+                    loadMarkdown()
+                ]).then(function (res) {
+                    config = res[0];
+                    var users = res[2].filter(function (u) { return !(u.Policy && u.Policy.IsDisabled); });
+                    $('TemplateUser').innerHTML = '<option value="">Don\'t copy, use the options below</option>' + users.map(function (u) {
+                        return '<option value="' + esc(u.Id) + '">' + esc(u.Name) + (u.Policy && u.Policy.IsAdministrator ? ' (admin; admin rights not copied)' : '') + '</option>';
+                    }).join('');
+                    fill();
+                    renderFolders(res[1] || []);
+                    infoize();
+                    return Promise.all([loadRequests(), api('GET', 'AccountRequests/LoginLink').then(showLoginLink, function () { })]);
+                }).finally(function () { Dashboard.hideLoadingMsg(); $('SaveRow').style.display = page.querySelector('#Tabs .ar-on').getAttribute('data-tab') === 'requests' ? 'none' : ''; });
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

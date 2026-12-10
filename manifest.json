@@ -1,0 +1,11 @@
+[
+  {
+    "guid": "e7320961-a331-4df7-83c5-419a2475020b",
+    "name": "Account Requests",
+    "description": "Adds a \"Request an account\" link to the sign-in page. People fill in their name, email, username and password; you approve or deny each request in the Dashboard. Approved accounts get your default library access and permissions, an optional Seerr account, an optional email, and a welcome guide (with Wizarr import).",
+    "overview": "Let people request an account, and approve them in the Dashboard.",
+    "owner": "kylerobi",
+    "category": "General",
+    "versions": []
+  }
+]

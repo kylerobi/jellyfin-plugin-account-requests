@@ -1,0 +1,20 @@
+[
+  {
+    "guid": "e7320961-a331-4df7-83c5-419a2475020b",
+    "name": "Account Requests",
+    "description": "Adds a \"Request an account\" link to the sign-in page. People fill in their name, email, username and password; you approve or deny each request in the Dashboard. Approved accounts get your default library access and permissions, an optional Seerr account, an optional email, and a welcome guide (with Wizarr import).",
+    "overview": "Let people request an account, and approve them in the Dashboard.",
+    "owner": "kylerobi",
+    "category": "General",
+    "versions": [
+      {
+        "version": "1.0.0.108",
+        "changelog": "Beta. See https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/tag/beta-1.0.0.108",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/download/beta-1.0.0.108/account-requests_1.0.0.108.zip",
+        "checksum": "a63f9150ed4ccc9a1bc1e8f8eed76fd6",
+        "timestamp": "2026-12-12T21:05:49Z"
+      }
+    ]
+  }
+]

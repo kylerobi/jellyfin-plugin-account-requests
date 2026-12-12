@@ -49,6 +49,10 @@ To install a test build by hand:
 - Jellyfin's sign-in page opens login-disclaimer links in a new tab.
 - Turnstile: `ACCOUNTREQUESTS_TEST_TURNSTILE_URL` points the server-side check at a fake siteverify. Cloudflare's test keys (site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`, token `XXXX.DUMMY.TOKEN.XXXX`) work against the real service. Where challenges.cloudflare.com is blocked, stub `api.js` in Playwright with `page.route`.
 
+## Betas
+
+- Pushing to the `beta` branch publishes a pre-release `beta-<version>` and adds it to `manifest-beta.json` on main, which the KyleRobi Beta catalog lists. Use this instead of sending test zips. Ask the maintainer before pushing `beta`.
+
 ## Releases
 
 - Versions below 1.0.0 (v0.x) are beta releases, listed in the KyleRobi Beta catalog. v1.0.0 is the first production release, so it always updates beta installs.

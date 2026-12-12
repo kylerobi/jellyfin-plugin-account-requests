@@ -14,6 +14,10 @@
                 #AccountRequestsPage .ar-tabs button.ar-on { background: #00a4dc; color: #fff; }
                 #AccountRequestsPage .ar-tab { display: none; }
                 #AccountRequestsPage .ar-tab.ar-on { display: block; }
+                /* Hidden like a password, but a text field so browsers and password managers don't fill it in. */
+                #AccountRequestsPage input.ar-secret { -webkit-text-security: disc; text-security: disc; }
+                #AccountRequestsPage input.ar-secret.ar-shown { -webkit-text-security: none; text-security: none; }
+                #AccountRequestsPage .ar-show { background: none; border: 0; color: inherit; opacity: .7; cursor: pointer; font-size: .85em; padding: .3em 0; }
                 #AccountRequestsPage .ar-msg { margin: .8em 0; min-height: 1.2em; }
                 #AccountRequestsPage .ar-err { color: #ff6b6b; }
                 #AccountRequestsPage .ar-ok { color: #52b54b; }
@@ -109,7 +113,7 @@
                         <li>Press <em>Add widget</em>. Give it any name, e.g. Jellyfin sign-up.</li>
                         <li>Under <em>Hostnames</em>, add the address people use to reach Jellyfin, without https:// (e.g. jellyfin.example.com). Add any other names you use too.</li>
                         <li>Leave <em>Widget mode</em> on <em>Managed</em> and press <em>Create</em>.</li>
-                        <li>Copy the <em>Site key</em> and <em>Secret key</em> into the boxes below, tick the box, and press Save.</li>
+                        <li>Copy the <em>Site key</em> and <em>Secret key</em> into the boxes below, tick the box, and press <em>Save and test</em>. It tells you if Cloudflare doesn't accept the secret key.</li>
                         <li>Open the sign-up page and check that the box appears on the second step.</li>
                     </ol>
                     Jellyfin must be able to reach challenges.cloudflare.com. If it can't, sign-ups are refused rather than let through, so untick this to switch it off.
@@ -120,7 +124,11 @@
                 </label>
                 <div class="ar-grid" id="CaptchaKeys">
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="TurnstileSiteKey" label="Site key" autocomplete="off" /></div>
-                    <div class="inputContainer"><input is="emby-input" type="password" data-key="TurnstileSecretKey" label="Secret key" autocomplete="off" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" class="ar-secret" data-key="TurnstileSecretKey" label="Secret key" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore /></div>
+                </div>
+                <div id="CaptchaTestRow">
+                    <button is="emby-button" type="button" id="TestCaptchaBtn" class="raised emby-button"><span>Save and test</span></button>
+                    <div class="ar-msg" id="CaptchaMsg"></div>
                 </div>
 
                 <h2 class="sectionTitle" id="ChecksHeading">Checks and limits</h2>
@@ -182,7 +190,7 @@
                     <div class="ar-more">Use an address this Jellyfin server can reach. If both run in Docker on the same network, use the container name and port (e.g. http://seerr:5055). A public https:// address works too.</div>
                 </div>
                 <div class="inputContainer">
-                    <input is="emby-input" type="password" data-key="SeerrApiKey" label="Seerr API key" autocomplete="off" />
+                    <input is="emby-input" type="text" class="ar-secret" data-key="SeerrApiKey" label="Seerr API key" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore />
                     <div class="fieldDescription">Seerr → Settings → General → API Key.</div>
                 </div>
                 <button is="emby-button" type="button" id="TestSeerrBtn" class="raised emby-button"><span>Save and test</span></button>
@@ -205,7 +213,7 @@
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpHost" label="SMTP server" placeholder="smtp.example.com" /></div>
                     <div class="inputContainer"><input is="emby-input" type="number" data-key="SmtpPort" label="Port" /></div>
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpUsername" label="Username" autocomplete="off" /></div>
-                    <div class="inputContainer"><input is="emby-input" type="password" data-key="SmtpPassword" label="Password (or app password)" autocomplete="new-password" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" class="ar-secret" data-key="SmtpPassword" label="Password (or app password)" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore /></div>
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpFromAddress" label="From address" /></div>
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpFromName" label="From name" /></div>
                 </div>
@@ -542,7 +550,20 @@
                 });
             }
 
-            function syncCaptcha() { $('CaptchaKeys').style.display = $('CaptchaEnabled').checked ? '' : 'none'; }
+            function syncCaptcha() { var on = $('CaptchaEnabled').checked; $('CaptchaKeys').style.display = on ? '' : 'none'; $('CaptchaTestRow').style.display = on ? '' : 'none'; }
+
+            // A "Show" toggle under each hidden key or password field.
+            all('input.ar-secret').forEach(function (input) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ar-show';
+                btn.textContent = 'Show';
+                btn.addEventListener('click', function () {
+                    var shown = input.classList.toggle('ar-shown');
+                    btn.textContent = shown ? 'Hide' : 'Show';
+                });
+                input.parentNode.appendChild(btn);
+            });
             $('CaptchaEnabled').addEventListener('change', syncCaptcha);
 
             $('EnableAllFolders').addEventListener('change', syncFolders);
@@ -597,6 +618,12 @@
                 say('SeerrMsg', 'Testing…');
                 save().then(function () { return api('POST', 'AccountRequests/Seerr/Test'); })
                     .then(function (r) { say('SeerrMsg', pick(r, 'Message'), 'ok'); }, function (err) { return errorText(err).then(function (t) { say('SeerrMsg', t, 'err'); }); });
+            });
+
+            $('TestCaptchaBtn').addEventListener('click', function () {
+                say('CaptchaMsg', 'Testing…');
+                save().then(function () { return api('POST', 'AccountRequests/Captcha/Test'); })
+                    .then(function (r) { say('CaptchaMsg', pick(r, 'Message'), 'ok'); }, function (err) { return errorText(err).then(function (t) { say('CaptchaMsg', t, 'err'); }); });
             });
 
             $('TestEmailBtn').addEventListener('click', function () {

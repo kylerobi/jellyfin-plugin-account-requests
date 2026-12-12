@@ -13,6 +13,23 @@ Lets people ask for an account from Jellyfin's sign-in page. You approve or deny
 
 Requires **Jellyfin 12**.
 
+## Screenshots
+
+Screenshots are from a stock Jellyfin 12.4 web client with no custom CSS.
+
+<p align="center">
+  <img src="docs/screenshots/sign-in-link.png" width="640" alt="Jellyfin's sign-in page with a &quot;Don't have an account? Request one&quot; link under the buttons">
+  <img src="docs/screenshots/signup-form.png" width="640" alt="The first step of the sign-up form: first name, last name and email">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/admin-requests.png" width="800" alt="Dashboard → Account Requests: pending requests with Approve and Deny buttons, and a history of approved and denied requests">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/admin-signup-page.png" width="800" alt="The Sign-up page tab: take requests, show the sign-in link, link text, sign-up address, public address, page title and intro text">
+</p>
+
 ## Install
 
 1. In Jellyfin, open **Dashboard → Plugins → Repositories** (Catalog → ⚙ on some versions) and add:

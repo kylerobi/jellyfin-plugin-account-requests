@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.0.0.0",
+        "changelog": "See https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/tag/v1.0.0",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/download/v1.0.0/account-requests_1.0.0.0.zip",
+        "checksum": "26ae23d94e965a936c1842cc2c02e2ad",
+        "timestamp": "2026-12-12T02:39:01Z"
+      },
+      {
         "version": "0.1.0.0",
         "changelog": "See https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/tag/v0.1.0",
         "targetAbi": "12.0.0.0",

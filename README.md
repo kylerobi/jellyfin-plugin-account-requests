@@ -7,7 +7,7 @@ Lets people ask for an account from Jellyfin's sign-in page. You approve or deny
 - **Approve or deny** in Dashboard → Account Requests. Denying deletes the held account; you can give a reason.
 - **Default permissions:** pick the libraries and permissions new accounts get, or copy them from an existing user.
 - **Seerr / Jellyseerr:** approved people get a Seerr account straight away, with their email and the Seerr permissions you choose.
-- **Emails (optional):** approval and denial emails, each switched on separately, with editable subject and message. Optionally an email to you when a request comes in.
+- **Emails (optional):** approval and denial emails, each switched on separately, with editable subject and message, your logo and colours. Optionally an email to you when a request comes in.
 - **Welcome guide:** steps written in Markdown, shown after someone sends a request and linked from the approval email. Import your steps from Wizarr's wizard export.
 - **Spam protection:** an optional Cloudflare Turnstile "I'm not a robot" check, limits on requests per hour per IP and on how many can wait at once, and a hidden spam trap.
 
@@ -49,7 +49,7 @@ The sign-in link is added to the bottom of the login disclaimer (Dashboard → G
 
 ### CAPTCHA (Cloudflare Turnstile)
 
-Free, and you don't need to use Cloudflare for anything else. In the Cloudflare dashboard open **Turnstile → Add widget**, enter the hostname people use to reach Jellyfin, choose **Managed**, then paste the site key and secret key on the **Sign-up page** tab and tick the box. The ⓘ next to the heading has the same steps. Jellyfin must be able to reach `challenges.cloudflare.com`; if it can't, sign-ups are refused rather than let through.
+Free, and you don't need to use Cloudflare for anything else. In the Cloudflare dashboard open **Turnstile → Add widget**, enter the hostname people use to reach Jellyfin, choose **Managed**, then paste the site key and secret key on the **Sign-up page** tab, tick the box and press **Save and test**, which tells you if Cloudflare doesn't accept the secret key. The ⓘ next to the heading has the same steps. Jellyfin must be able to reach `challenges.cloudflare.com`; if it can't, sign-ups are refused rather than let through.
 
 ### Seerr
 
@@ -59,7 +59,9 @@ Enter Seerr's address as Jellyfin reaches it (for example `http://seerr:5055` on
 
 Any SMTP server that supports STARTTLS on port 587 (Gmail, iCloud, Outlook, Fastmail, your own). Use an app password where your provider requires one. Port 465 (TLS on connect) isn't supported.
 
-Placeholders for subjects and messages: `{firstName}` `{lastName}` `{username}` `{email}` `{serverName}` `{serverUrl}` `{welcomeUrl}` `{seerrUrl}` `{reason}`.
+Emails are wrapped in a layout with a coloured header, a card for the message and a footer. On the Email tab you can upload a logo (PNG, JPEG or GIF, up to 1 MB; it travels inside the email so mail apps that block remote images still show it) or give its address, and set an accent colour and a header colour. Untick the layout to send your own HTML as it is. Clear a message box and save to return to the standard message. When the server's name is Jellyfin, emails say they aren't affiliated with the official Jellyfin team.
+
+Placeholders for subjects and messages: `{firstName}` `{lastName}` `{username}` `{email}` `{serverName}` `{serverUrl}` `{welcomeUrl}` `{seerrUrl}` `{reason}` `{accentColor}` and `{passwordResetNote}`, a "forgot your password?" line that appears only if the [Password Reset](https://github.com/kylerobi/jellyfin-plugin-password-reset) plugin is installed (it's in the default approval message).
 
 ### Welcome guide and Wizarr
 

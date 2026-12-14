@@ -69,7 +69,7 @@ To bring over your Wizarr steps, export them in Wizarr (Settings → Wizard → 
 
 ## Custom CSS examples
 
-The "Request one" link sits in Jellyfin's login disclaimer, so Jellyfin's Custom CSS (Dashboard → General → Branding) styles it with the rest of the sign-in box. [Jellyfin-CSS](https://github.com/kylerobi/Jellyfin-CSS) has the CSS I use on my own server, and [docs/account-requests-and-wizarr.md](https://github.com/kylerobi/Jellyfin-CSS/blob/main/docs/account-requests-and-wizarr.md) explains what it reaches. The sign-up form itself is a separate page with its own style.
+The "Request one" link sits in Jellyfin's login disclaimer, so Jellyfin's Custom CSS (Dashboard → General → Branding) styles it along with the rest of the sign-in box. [Jellyfin-CSS](https://github.com/kylerobi/Jellyfin-CSS) has an example theme, and [docs/account-requests-and-wizarr.md](https://github.com/kylerobi/Jellyfin-CSS/blob/main/docs/account-requests-and-wizarr.md) describes which parts of the plugin Jellyfin's Custom CSS reaches. The sign-up form is a separate page with its own style.
 
 ## Build
 

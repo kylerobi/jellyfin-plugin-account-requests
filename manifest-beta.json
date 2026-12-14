@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.0.0.118",
+        "changelog": "- Turnstile: Save and test button, stop autofill in key fields, beta channel\n- New Appearance tab: add your own CSS to restyle the sign-up page and the welcome guide (colours, roundness and buttons can be changed with --ar-* variables; an example theme is in the repository).\n- New: administrators see a numbered badge on their avatar and an \"Account Requests (N waiting)\" profile-menu entry when requests are waiting. It can be turned off in the plugin settings.\n- Emails look better: a coloured header with your logo (upload it on the Email tab), a card for the message, and warmer default approval and denial text. Messages you edited are left as they are. A layout switch turns it off.\n- The waiting-requests badge on the avatar is red again.\n- Email: you can set the header colour (use white for a logo with a white background; the header then gets a thin accent line), and the logo is shown larger.\n- The approval email now reminds people they can reset a forgotten password, with a link, when the Password Reset plugin is installed. The email logo is shown larger.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/download/beta-1.0.0.118/account-requests_1.0.0.118.zip",
+        "checksum": "ab6c96bf1b080738769fcd02f68b89c2",
+        "timestamp": "2026-12-14T15:35:52Z"
+      },
+      {
         "version": "1.0.0.116",
         "changelog": "- Turnstile: Save and test button, stop autofill in key fields, beta channel\n- New Appearance tab: add your own CSS to restyle the sign-up page and the welcome guide (colours, roundness and buttons can be changed with --ar-* variables; an example theme is in the repository).\n- New: administrators see a numbered badge on their avatar and an \"Account Requests (N waiting)\" profile-menu entry when requests are waiting. It can be turned off in the plugin settings.\n- Emails look better: a coloured header with your logo (upload it on the Email tab), a card for the message, and warmer default approval and denial text. Messages you edited are left as they are. A layout switch turns it off.\n- The waiting-requests badge on the avatar is red again.",
         "targetAbi": "12.0.0.0",

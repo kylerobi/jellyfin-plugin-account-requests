@@ -76,13 +76,16 @@ public class Mailer
         var header = logoSrc.Length > 0
             ? $"<img src=\"{WebUtility.HtmlEncode(logoSrc)}\" alt=\"{name}\" height=\"88\" style=\"display:block;margin:0 auto;height:88px;max-width:80%;border:0\">"
             : $"<span style=\"font-size:24px;font-weight:700;color:{(IsLight(headerColor) ? "#111111" : "#ffffff")};letter-spacing:.01em\">{name}</span>";
+        var footer = serverName.Trim().Equals("Jellyfin", StringComparison.OrdinalIgnoreCase)
+            ? "Sent by this server's Account Requests plugin. Not affiliated with the official Jellyfin team."
+            : $"Sent by {name}";
         return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"></head>"
             + "<body style=\"margin:0;padding:0;background:#eef1ef\">"
             + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#eef1ef\"><tr><td align=\"center\" style=\"padding:28px 12px\">"
             + "<table role=\"presentation\" width=\"560\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#222\">"
             + $"<tr><td align=\"center\" bgcolor=\"{headerColor}\" style=\"background:{headerColor};border-top:6px solid {accent};padding:28px 24px\">{header}</td></tr>"
             + $"<tr><td style=\"padding:34px 34px 30px\">{body}</td></tr>"
-            + $"<tr><td align=\"center\" style=\"padding:16px 34px 26px;border-top:1px solid #edf0ee;font-size:12px;line-height:1.5;color:#8a8f8c\">Sent by {name}</td></tr>"
+            + $"<tr><td align=\"center\" style=\"padding:16px 34px 26px;border-top:1px solid #edf0ee;font-size:12px;line-height:1.5;color:#8a8f8c\">{footer}</td></tr>"
             + "</table></td></tr></table></body></html>";
     }
 

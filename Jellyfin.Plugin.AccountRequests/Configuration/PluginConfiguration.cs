@@ -162,7 +162,7 @@ public class PluginConfiguration : BasePluginConfiguration
     public string ApproveBody
     {
         get => _approveBody;
-        set => _approveBody = value is OldApproveBody or PreviousApproveBody ? DefaultApproveBody : value;
+        set => _approveBody = string.IsNullOrWhiteSpace(value) || value is OldApproveBody or PreviousApproveBody ? DefaultApproveBody : value;
     }
 
     public bool EmailOnDeny { get; set; }
@@ -172,7 +172,7 @@ public class PluginConfiguration : BasePluginConfiguration
     public string DenyBody
     {
         get => _denyBody;
-        set => _denyBody = value == OldDenyBody ? DefaultDenyBody : value;
+        set => _denyBody = string.IsNullOrWhiteSpace(value) || value == OldDenyBody ? DefaultDenyBody : value;
     }
 
     /// <summary>Wrap emails in the plugin's layout (a coloured header with the logo, a card and a footer).</summary>

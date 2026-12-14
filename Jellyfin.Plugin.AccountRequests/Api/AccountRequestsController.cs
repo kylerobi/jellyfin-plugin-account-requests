@@ -75,6 +75,14 @@ public class AccountRequestsController : ControllerBase
     [AllowAnonymous]
     public IActionResult Asset([FromRoute] string name)
     {
+        if (name == "custom.css")
+        {
+            // The admin's own CSS, from Dashboard → Account Requests → Appearance.
+            Response.Headers.CacheControl = "no-cache";
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return Content(Config.CustomCss ?? string.Empty, "text/css; charset=utf-8");
+        }
+
         var type = name switch
         {
             "markdown.js" or "signup.js" => "text/javascript",

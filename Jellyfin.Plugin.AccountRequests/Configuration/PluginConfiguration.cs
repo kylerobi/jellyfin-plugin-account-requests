@@ -125,6 +125,11 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>If set, an email goes here whenever a new request comes in.</summary>
     public string AdminNotifyEmail { get; set; } = string.Empty;
 
+    // ---- Appearance ----
+
+    /// <summary>CSS added to the sign-up page and the welcome guide, after the built-in styles.</summary>
+    public string CustomCss { get; set; } = string.Empty;
+
     // ---- Welcome guide ----
 
     public bool WelcomeEnabled { get; set; }

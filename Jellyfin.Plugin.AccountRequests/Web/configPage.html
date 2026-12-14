@@ -34,6 +34,7 @@
                 #AccountRequestsPage .ar-step { border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: .8em 1em; margin: 0 0 1em; }
                 #AccountRequestsPage .inputLabel { display: block; margin-bottom: .3em; }
                 #AccountRequestsPage textarea { width: 100%; box-sizing: border-box; background: #292929; color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: .2em; padding: .5em; font: inherit; }
+                #AccountRequestsPage textarea.ar-css { font-family: monospace; min-height: 16em; }
                 #AccountRequestsPage .ar-step textarea { width: 100%; min-height: 10em; font-family: monospace; box-sizing: border-box; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; padding: .5em; }
                 #AccountRequestsPage a#WelcomeUrl { color: #00a4dc; }
                 #AccountRequestsPage .ar-step .ar-btns button { margin: 0 .4em 0 0; }
@@ -63,6 +64,7 @@
                 <button is="emby-button" type="button" class="raised emby-button" data-tab="seerr"><span>Seerr</span></button>
                 <button is="emby-button" type="button" class="raised emby-button" data-tab="email"><span>Email</span></button>
                 <button is="emby-button" type="button" class="raised emby-button" data-tab="welcome"><span>Welcome guide</span></button>
+                <button is="emby-button" type="button" class="raised emby-button" data-tab="appearance"><span>Appearance</span></button>
             </div>
 
             <!-- ============ Requests ============ -->
@@ -256,6 +258,30 @@
                 <div class="ar-more"># Heading, **bold**, *italic*, [link text](https://…), - lists, 1. numbered lists, ![image](https://…). Extras: [[button:Download apps|https://jellyfin.org/downloads]] makes a button; a line with just ||| starts a box and another ends it; {serverUrl}, {serverName} and {seerrUrl} are filled in.</div>
                 <div id="StepList" style="margin-top:1em"></div>
                 <button is="emby-button" type="button" id="AddStepBtn" class="raised emby-button"><span>Add a step</span></button>
+            </div>
+
+            <!-- ============ Appearance ============ -->
+            <div class="ar-tab" data-tab="appearance">
+                <h2 class="sectionTitle" style="margin-top:0">Custom CSS</h2>
+                <div class="fieldDescription">Restyle the sign-up page and the welcome guide.</div>
+                <div class="ar-more">
+                    This CSS loads after the built-in styles on the sign-up page and the welcome guide. Jellyfin's own Custom CSS doesn't reach those pages, so style them here.
+                    The quickest way is to change the variables:
+                    <ul>
+                        <li><code>--ar-bg</code>, <code>--ar-card</code>, <code>--ar-line</code>: page, box and border colours</li>
+                        <li><code>--ar-text</code>, <code>--ar-muted</code>: text colours</li>
+                        <li><code>--ar-accent</code>, <code>--ar-accent2</code>: buttons, links, the step bar and the focus ring</li>
+                        <li><code>--ar-err</code>, <code>--ar-ok</code>: error and success colours</li>
+                        <li><code>--ar-card-radius</code>, <code>--ar-field-radius</code>, <code>--ar-button-radius</code>: corner roundness</li>
+                        <li><code>--ar-field-bg</code>, <code>--ar-field-border</code>, <code>--ar-button-text</code>, <code>--ar-card-shadow</code>, <code>--ar-page-glow-1</code>, <code>--ar-page-glow-2</code></li>
+                    </ul>
+                    You can also target the page's classes, such as <code>.ar-card</code>, <code>.ar-btn</code>, <code>button</code>, <code>input</code> and <code>.ar-steps</code>. An example theme is in the plugin's repository, in the examples folder.
+                </div>
+                <div class="inputContainer" style="margin-top:1em">
+                    <label class="inputLabel">CSS</label>
+                    <textarea data-key="CustomCss" id="CustomCss" class="ar-css" rows="16" spellcheck="false" placeholder=":root {&#10;  --ar-accent: #096b48;&#10;}"></textarea>
+                </div>
+                <div class="fieldDescription">Open the <a id="SignupPreviewUrl" target="_blank" rel="noopener">sign-up page</a> after saving to see the change.</div>
             </div>
 
             <div style="margin-top:2em" id="SaveRow">
@@ -636,6 +662,7 @@
                 Dashboard.showLoadingMsg();
                 var signup = ApiClient.getUrl('AccountRequests/Signup');
                 $('SignupUrl').value = signup;
+                $('SignupPreviewUrl').href = signup;
                 var welcome = ApiClient.getUrl('AccountRequests/Welcome');
                 $('WelcomeUrl').href = welcome; $('WelcomeUrl').textContent = welcome;
                 Promise.all([

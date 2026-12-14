@@ -46,7 +46,7 @@
         s.textContent =
             '.' + HOST + '{position:relative}' +
             '.' + BADGE + '{position:absolute;left:-2px;bottom:-2px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;' +
-            'border-radius:8px;background:#096b48;color:#fff;font:700 10px/16px sans-serif;text-align:center;' +
+            'border-radius:8px;background:#cc3333;color:#fff;font:700 10px/16px sans-serif;text-align:center;' +
             'box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none;z-index:1}' +
             '.' + ITEM + ' .' + BADGE + '{position:static;display:inline-block;min-width:0;width:10px;height:10px;padding:0;margin-left:8px;border-radius:50%;box-shadow:none;vertical-align:middle;font-size:0}';
         document.head.appendChild(s);

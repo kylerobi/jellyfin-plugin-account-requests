@@ -149,7 +149,7 @@ public class AccountService
                 {
                     try
                     {
-                        await _mailer.SendAsync(c, c.AdminNotifyEmail.Trim(), "New Jellyfin account request: " + request.Username, body, CancellationToken.None).ConfigureAwait(false);
+                        await _mailer.SendAsync(c, c.AdminNotifyEmail.Trim(), "New Jellyfin account request: " + request.Username, body, ServerName, baseUrl, CancellationToken.None).ConfigureAwait(false);
                     }
                     catch (Exception ex)
                     {
@@ -289,6 +289,19 @@ public class AccountService
         return _store.Remove(id);
     }
 
+    private string ServerName => string.IsNullOrWhiteSpace(_host.FriendlyName) ? "Jellyfin" : _host.FriendlyName;
+
+    /// <summary>Sends the approval email, filled in with made-up details, so an admin can see how it looks.</summary>
+    public Task SendSampleAsync(string to, string fallbackBaseUrl, CancellationToken ct)
+    {
+        var c = Config;
+        var sample = new AccountRequest { FirstName = "Alex", LastName = "Morgan", Username = "alex", Email = to };
+        var values = Placeholders(sample, fallbackBaseUrl);
+        var subject = Mailer.Fill(c.ApproveSubject, values, html: false);
+        var body = Mailer.Fill(c.ApproveBody, values, html: true);
+        return _mailer.SendAsync(c, to, subject, body, ServerName, PublicBase(fallbackBaseUrl), ct);
+    }
+
     public Dictionary<string, string> Placeholders(AccountRequest r, string fallbackBaseUrl)
     {
         var baseUrl = PublicBase(fallbackBaseUrl);
@@ -302,7 +315,8 @@ public class AccountService
             ["serverUrl"] = baseUrl,
             ["welcomeUrl"] = baseUrl + "/AccountRequests/Welcome",
             ["seerrUrl"] = (Config.SeerrUrl ?? string.Empty).TrimEnd('/'),
-            ["reason"] = r.DenyReason ?? string.Empty
+            ["reason"] = r.DenyReason ?? string.Empty,
+            ["accentColor"] = Mailer.Accent(Config)
         };
     }
 
@@ -359,7 +373,7 @@ public class AccountService
         {
             var subject = Mailer.Fill(approved ? c.ApproveSubject : c.DenySubject, values, html: false);
             var body = Mailer.Fill(approved ? c.ApproveBody : c.DenyBody, values, html: true);
-            await _mailer.SendAsync(c, request.Email, subject, body, ct).ConfigureAwait(false);
+            await _mailer.SendAsync(c, request.Email, subject, body, ServerName, PublicBase(fallbackBaseUrl), ct).ConfigureAwait(false);
             request.EmailResult = "sent";
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)

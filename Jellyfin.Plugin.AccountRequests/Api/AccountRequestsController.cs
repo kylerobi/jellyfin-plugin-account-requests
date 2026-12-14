@@ -24,6 +24,7 @@ public class AccountRequestsController : ControllerBase
     private readonly Turnstile _turnstile;
     private readonly SeerrClient _seerr;
     private readonly Mailer _mailer;
+    private readonly LogoStore _logos;
     private readonly LoginLink _loginLink;
     private readonly IServerApplicationHost _host;
     private readonly ILogger<AccountRequestsController> _logger;
@@ -35,6 +36,7 @@ public class AccountRequestsController : ControllerBase
         Turnstile turnstile,
         SeerrClient seerr,
         Mailer mailer,
+        LogoStore logos,
         LoginLink loginLink,
         IServerApplicationHost host,
         ILogger<AccountRequestsController> logger)
@@ -45,6 +47,7 @@ public class AccountRequestsController : ControllerBase
         _turnstile = turnstile;
         _seerr = seerr;
         _mailer = mailer;
+        _logos = logos;
         _loginLink = loginLink;
         _host = host;
         _logger = logger;
@@ -75,6 +78,19 @@ public class AccountRequestsController : ControllerBase
     [AllowAnonymous]
     public IActionResult Asset([FromRoute] string name)
     {
+        if (name == "logo")
+        {
+            // The logo uploaded for the email header.
+            if (_logos.Get() is not { } logo)
+            {
+                return NotFound();
+            }
+
+            Response.Headers.CacheControl = "no-cache";
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(logo.Bytes, logo.Type);
+        }
+
         if (name == "custom.css")
         {
             // The admin's own CSS, from Dashboard → Account Requests → Appearance.
@@ -225,6 +241,43 @@ public class AccountRequestsController : ControllerBase
         return ok ? Ok(new { message }) : BadRequest(new { error = message });
     }
 
+    /// <summary>Saves the logo for the email header. The body is the image itself (PNG, JPEG or GIF, up to 1 MB).</summary>
+    [HttpPost("Logo")]
+    [Authorize(Policy = "RequiresElevation")]
+    public async Task<IActionResult> UploadLogo(CancellationToken ct)
+    {
+        using var ms = new MemoryStream();
+        var buffer = new byte[16384];
+        int read;
+        while ((read = await Request.Body.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+        {
+            ms.Write(buffer, 0, read);
+            if (ms.Length > LogoStore.MaxBytes)
+            {
+                return BadRequest(new { error = "That image is over 1 MB. Use a smaller one." });
+            }
+        }
+
+        var bytes = ms.ToArray();
+        var type = LogoStore.Sniff(bytes);
+        if (type is null)
+        {
+            return BadRequest(new { error = "Use a PNG, JPEG or GIF image." });
+        }
+
+        _logos.Save(bytes, type);
+        return Ok(new { message = "Logo saved." });
+    }
+
+    /// <summary>Removes the uploaded logo.</summary>
+    [HttpDelete("Logo")]
+    [Authorize(Policy = "RequiresElevation")]
+    public IActionResult DeleteLogo()
+    {
+        _logos.Delete();
+        return NoContent();
+    }
+
     /// <summary>Sends a test email with the saved SMTP settings.</summary>
     [HttpPost("Email/Test")]
     [Authorize(Policy = "RequiresElevation")]
@@ -237,8 +290,8 @@ public class AccountRequestsController : ControllerBase
 
         try
         {
-            await _mailer.SendAsync(Config, body.To.Trim(), "Test email from Jellyfin Account Requests", "<p>Email from the Account Requests plugin works.</p>", ct).ConfigureAwait(false);
-            return Ok(new { message = "Sent. Check that inbox (and its spam folder)." });
+            await _accounts.SendSampleAsync(body.To.Trim(), FallbackBase, ct).ConfigureAwait(false);
+            return Ok(new { message = "Sent a sample approval email. Check that inbox (and its spam folder)." });
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

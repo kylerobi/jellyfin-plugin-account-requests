@@ -17,6 +17,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<SignupGuard>();
         serviceCollection.AddSingleton<Turnstile>();
         serviceCollection.AddSingleton<AccountService>();
+        serviceCollection.AddSingleton<LogoStore>();
         serviceCollection.AddSingleton<LoginLink>();
         serviceCollection.AddSingleton<WebHooks>();
         serviceCollection.AddTransient<IStartupFilter, WebHooksStartupFilter>();

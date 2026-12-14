@@ -227,9 +227,27 @@
                 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="SmtpUseTls" /><span>Use TLS (STARTTLS)</span></label>
                 <div class="fieldDescription">Use port 587 with this on.</div>
                 <div class="ar-more">Most providers (Gmail, iCloud, Outlook, Fastmail) take port 587 with STARTTLS. Port 465 (TLS on connect) isn't supported. Use an app password where your provider needs one; Gmail and iCloud do when two-factor sign-in is on. The From address usually has to be your own address at that provider.</div>
-                <div class="inputContainer" style="margin-top:1em"><input is="emby-input" type="email" id="TestEmailTo" label="Send a test email to" /></div>
-                <button is="emby-button" type="button" id="TestEmailBtn" class="raised emby-button"><span>Save and send test</span></button>
+                <div class="inputContainer" style="margin-top:1em"><input is="emby-input" type="email" id="TestEmailTo" label="Send a sample approval email to" /></div>
+                <button is="emby-button" type="button" id="TestEmailBtn" class="raised emby-button"><span>Save and send a sample</span></button>
                 <div class="ar-msg" id="EmailMsg"></div>
+
+                <h2 class="sectionTitle">Look of the emails</h2>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EmailStyled" /><span>Use the plugin's email layout</span></label>
+                <div class="fieldDescription">A coloured header with your logo, a card for the message and a footer.</div>
+                <div class="ar-more">The layout wraps every email the plugin sends. Your message goes inside the card, so keep it to the message itself. Untick this to send your message as it is, for example if you write a complete HTML email yourself. The logo travels inside the email, so it shows even where mail apps block remote images. Upload a logo, or give the address of a PNG, JPEG or GIF image (not SVG). With neither, the header shows your server's name. The colour also fills {accentColor} in your messages.</div>
+                <div id="LogoRow" style="margin:.6em 0 1em">
+                    <div class="fieldDescription">Logo for the email header (PNG, JPEG or GIF, up to 1 MB)</div>
+                    <div style="display:flex;align-items:center;gap:1em;flex-wrap:wrap;margin-top:.5em">
+                        <span id="LogoPreviewBox" style="display:none;background:#096b48;border-radius:8px;padding:10px 16px"><img id="LogoPreview" alt="Logo" style="display:block;max-height:44px;max-width:240px" /></span>
+                        <input type="file" id="LogoFile" accept="image/png,image/jpeg,image/gif" />
+                        <button is="emby-button" type="button" id="LogoRemoveBtn" class="raised emby-button" style="display:none"><span>Remove logo</span></button>
+                    </div>
+                    <div class="ar-msg" id="LogoMsg"></div>
+                </div>
+                <div class="ar-grid">
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="EmailLogoUrl" label="Or a logo address (used if nothing is uploaded)" placeholder="https://…/logo.png" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="EmailAccentColor" label="Header colour" placeholder="#096b48" /></div>
+                </div>
 
                 <h2 class="sectionTitle">When a request comes in</h2>
                 <div class="inputContainer"><input is="emby-input" type="email" data-key="AdminNotifyEmail" label="Email me at (leave blank for no email)" /></div>
@@ -244,7 +262,7 @@
                 <div class="inputContainer"><input is="emby-input" type="text" data-key="DenySubject" label="Subject" /></div>
                 <div class="inputContainer"><label class="inputLabel">Message (HTML)</label><textarea class="ar-code" data-key="DenyBody" rows="5"></textarea></div>
                 <div class="fieldDescription">Placeholders like {firstName} and {username} are filled in.</div>
-                <div class="ar-more">{firstName} {lastName} {username} {email}: the person's details. {serverName}: your server's name. {serverUrl}: the public Jellyfin address. {welcomeUrl}: the welcome guide. {seerrUrl}: the Seerr address. {reason}: what you typed when denying. They work in the subject and message of both emails.</div>
+                <div class="ar-more">{firstName} {lastName} {username} {email}: the person's details. {serverName}: your server's name. {serverUrl}: the public Jellyfin address. {welcomeUrl}: the welcome guide. {seerrUrl}: the Seerr address. {reason}: what you typed when denying. {accentColor}: the header colour. They work in the subject and message of both emails.</div>
             </div>
 
             <!-- ============ Welcome guide ============ -->
@@ -652,6 +670,33 @@
                     .then(function (r) { say('SeerrMsg', pick(r, 'Message'), 'ok'); }, function (err) { return errorText(err).then(function (t) { say('SeerrMsg', t, 'err'); }); });
             });
 
+            // ---------- email logo ----------
+            function showLogo() {
+                var img = $('LogoPreview');
+                img.onload = function () { $('LogoPreviewBox').style.display = ''; $('LogoRemoveBtn').style.display = ''; };
+                img.onerror = function () { $('LogoPreviewBox').style.display = 'none'; $('LogoRemoveBtn').style.display = 'none'; };
+                img.src = ApiClient.getUrl('AccountRequests/Assets/logo') + '?t=' + Date.now();
+            }
+
+            $('LogoFile').addEventListener('change', function () {
+                var f = this.files && this.files[0];
+                if (!f) return;
+                say('LogoMsg', 'Uploading…');
+                fetch(ApiClient.getUrl('AccountRequests/Logo'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': f.type || 'application/octet-stream', 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"' },
+                    body: f
+                }).then(function (r) {
+                    if (r.ok) { say('LogoMsg', 'Logo saved.', 'ok'); showLogo(); return; }
+                    return r.json().then(function (j) { say('LogoMsg', (j && (j.error || j.Error)) || 'Upload failed.', 'err'); }, function () { say('LogoMsg', 'Upload failed.', 'err'); });
+                }, function () { say('LogoMsg', 'Upload failed.', 'err'); });
+                this.value = '';
+            });
+
+            $('LogoRemoveBtn').addEventListener('click', function () {
+                api('DELETE', 'AccountRequests/Logo').then(function () { say('LogoMsg', 'Logo removed.', 'ok'); showLogo(); }, function () { say('LogoMsg', 'Couldn\'t remove it.', 'err'); });
+            });
+
             $('TestCaptchaBtn').addEventListener('click', function () {
                 say('CaptchaMsg', 'Testing…');
                 save().then(function () { return api('POST', 'AccountRequests/Captcha/Test'); })
@@ -683,6 +728,7 @@
                         return '<option value="' + esc(u.Id) + '">' + esc(u.Name) + (u.Policy && u.Policy.IsAdministrator ? ' (admin; admin rights not copied)' : '') + '</option>';
                     }).join('');
                     fill();
+                    showLogo();
                     renderFolders(res[1] || []);
                     infoize();
                     return Promise.all([loadRequests(), api('GET', 'AccountRequests/LoginLink').then(showLoginLink, function () { })]);

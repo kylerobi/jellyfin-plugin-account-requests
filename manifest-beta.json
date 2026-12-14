@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.0.0.115",
+        "changelog": "- Turnstile: Save and test button, stop autofill in key fields, beta channel\n- New Appearance tab: add your own CSS to restyle the sign-up page and the welcome guide (colours, roundness and buttons can be changed with --ar-* variables; an example theme is in the repository).\n- New: administrators see a numbered badge on their avatar and an \"Account Requests (N waiting)\" profile-menu entry when requests are waiting. It can be turned off in the plugin settings.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/download/beta-1.0.0.115/account-requests_1.0.0.115.zip",
+        "checksum": "1fd67e8ca7dfbf5242d4fda56069f6f9",
+        "timestamp": "2026-12-14T15:10:34Z"
+      },
+      {
         "version": "1.0.0.114",
         "changelog": "- Turnstile: Save and test button, stop autofill in key fields, beta channel\n- New Appearance tab: add your own CSS to restyle the sign-up page and the welcome guide (colours, roundness and buttons can be changed with --ar-* variables; an example theme is in the repository).",
         "targetAbi": "12.0.0.0",

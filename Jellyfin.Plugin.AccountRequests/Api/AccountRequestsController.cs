@@ -259,6 +259,21 @@ public class AccountRequestsController : ControllerBase
         }
 
         var bytes = ms.ToArray();
+        if ((Request.ContentType ?? string.Empty).StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
+        {
+            // { "Data": "<base64 image>" }, for callers that can only send JSON.
+            try
+            {
+                using var doc = JsonDocument.Parse(bytes);
+                var b64 = doc.RootElement.TryGetProperty("Data", out var d) || doc.RootElement.TryGetProperty("data", out d) ? d.GetString() : null;
+                bytes = Convert.FromBase64String(b64 ?? string.Empty);
+            }
+            catch (Exception ex) when (ex is JsonException or FormatException or InvalidOperationException)
+            {
+                return BadRequest(new { error = "Send the image itself, or JSON like {\"Data\":\"<base64>\"}." });
+            }
+        }
+
         var type = LogoStore.Sniff(bytes);
         if (type is null)
         {

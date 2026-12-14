@@ -234,11 +234,11 @@
                 <h2 class="sectionTitle">Look of the emails</h2>
                 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EmailStyled" /><span>Use the plugin's email layout</span></label>
                 <div class="fieldDescription">A coloured header with your logo, a card for the message and a footer.</div>
-                <div class="ar-more">The layout wraps every email the plugin sends. Your message goes inside the card, so keep it to the message itself. Untick this to send your message as it is, for example if you write a complete HTML email yourself. The logo travels inside the email, so it shows even where mail apps block remote images. Upload a logo, or give the address of a PNG, JPEG or GIF image (not SVG). With neither, the header shows your server's name. The colour also fills {accentColor} in your messages.</div>
+                <div class="ar-more">The layout wraps every email the plugin sends. Your message goes inside the card, so keep it to the message itself. Untick this to send your message as it is, for example if you write a complete HTML email yourself. The logo travels inside the email, so it shows even where mail apps block remote images. Upload a logo, or give the address of a PNG, JPEG or GIF image (not SVG). With neither, the header shows your server's name. The accent colour colours buttons and links and fills {accentColor} in your messages. The header uses it too, unless you set a header colour. Use white for a logo with a white background; the header then gets a thin accent line on top.</div>
                 <div id="LogoRow" style="margin:.6em 0 1em">
                     <div class="fieldDescription">Logo for the email header (PNG, JPEG or GIF, up to 1 MB)</div>
                     <div style="display:flex;align-items:center;gap:1em;flex-wrap:wrap;margin-top:.5em">
-                        <span id="LogoPreviewBox" style="display:none;background:#096b48;border-radius:8px;padding:10px 16px"><img id="LogoPreview" alt="Logo" style="display:block;max-height:44px;max-width:240px" /></span>
+                        <span id="LogoPreviewBox" style="display:none;background:#fff;border-radius:8px;padding:8px 12px"><img id="LogoPreview" alt="Logo" style="display:block;max-height:44px;max-width:240px" /></span>
                         <input type="file" id="LogoFile" accept="image/png,image/jpeg,image/gif" />
                         <button is="emby-button" type="button" id="LogoRemoveBtn" class="raised emby-button" style="display:none"><span>Remove logo</span></button>
                     </div>
@@ -246,7 +246,8 @@
                 </div>
                 <div class="ar-grid">
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="EmailLogoUrl" label="Or a logo address (used if nothing is uploaded)" placeholder="https://…/logo.png" /></div>
-                    <div class="inputContainer"><input is="emby-input" type="text" data-key="EmailAccentColor" label="Header colour" placeholder="#096b48" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="EmailAccentColor" label="Accent colour (buttons, links)" placeholder="#096b48" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="EmailHeaderColor" label="Header colour (blank = accent)" placeholder="#ffffff" /></div>
                 </div>
 
                 <h2 class="sectionTitle">When a request comes in</h2>

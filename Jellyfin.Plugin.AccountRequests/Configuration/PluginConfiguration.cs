@@ -168,8 +168,11 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Logo for the email header. Blank uses the web client's own logo.</summary>
     public string EmailLogoUrl { get; set; } = string.Empty;
 
-    /// <summary>Header colour and the {accentColor} placeholder.</summary>
+    /// <summary>Colour of buttons and links, and the {accentColor} placeholder. Also the header colour unless one is set below.</summary>
     public string EmailAccentColor { get; set; } = "#096b48";
+
+    /// <summary>Header background. Blank uses the accent colour. A light colour (such as white, for a logo with a white background) gets a thin accent line on top.</summary>
+    public string EmailHeaderColor { get; set; } = string.Empty;
 
     /// <summary>If set, an email goes here whenever a new request comes in.</summary>
     public string AdminNotifyEmail { get; set; } = string.Empty;

@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.0.0.114",
+        "changelog": "- Turnstile: Save and test button, stop autofill in key fields, beta channel\n- New Appearance tab: add your own CSS to restyle the sign-up page and the welcome guide (colours, roundness and buttons can be changed with --ar-* variables; an example theme is in the repository).",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/download/beta-1.0.0.114/account-requests_1.0.0.114.zip",
+        "checksum": "f900f4608c1ffa815a2e82418edca21c",
+        "timestamp": "2026-12-14T14:48:36Z"
+      },
+      {
         "version": "1.0.0.108",
         "changelog": "- Turnstile: a Save and test button checks the secret key with Cloudflare and warns about swapped or odd-looking keys\n- Browsers and password managers no longer fill in the Turnstile secret, Seerr API key or SMTP password; a Show toggle reveals them",
         "targetAbi": "12.0.0.0",

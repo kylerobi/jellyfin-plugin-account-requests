@@ -67,6 +67,10 @@ Write steps in Markdown. Extras: `[[button:Text|https://link]]` makes a button, 
 
 To bring over your Wizarr steps, export them in Wizarr (Settings → Wizard → Export) and pick the `.json` file on the Welcome guide tab. Wizarr's translation tags and button widgets are converted.
 
+## Custom CSS examples
+
+The "Request one" link sits in Jellyfin's login disclaimer, so Jellyfin's Custom CSS (Dashboard → General → Branding) styles it with the rest of the sign-in box. [Jellyfin-CSS](https://github.com/kylerobi/Jellyfin-CSS) has the CSS I use on my own server, and [docs/account-requests-and-wizarr.md](https://github.com/kylerobi/Jellyfin-CSS/blob/main/docs/account-requests-and-wizarr.md) explains what it reaches. The sign-up form itself is a separate page with its own style.
+
 ## Build
 
 ```sh

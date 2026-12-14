@@ -199,6 +199,15 @@ public class AccountRequestsController : ControllerBase
         }
     }
 
+    /// <summary>Checks the saved Cloudflare Turnstile keys.</summary>
+    [HttpPost("Captcha/Test")]
+    [Authorize(Policy = "RequiresElevation")]
+    public async Task<IActionResult> TestCaptcha(CancellationToken ct)
+    {
+        var (ok, message) = await _turnstile.TestAsync(Config, ct).ConfigureAwait(false);
+        return ok ? Ok(new { message }) : BadRequest(new { error = message });
+    }
+
     /// <summary>Sends a test email with the saved SMTP settings.</summary>
     [HttpPost("Email/Test")]
     [Authorize(Policy = "RequiresElevation")]

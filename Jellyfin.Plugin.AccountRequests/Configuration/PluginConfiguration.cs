@@ -125,7 +125,7 @@ public class PluginConfiguration : BasePluginConfiguration
     private const string OldDenyBody =
         "<p>Hi {firstName},</p>\n<p>Sorry, your request for an account on {serverName} wasn't approved.</p>\n<p>{reason}</p>";
 
-    private const string DefaultApproveBody =
+    private const string PreviousApproveBody =
         "<h1 style=\"margin:0 0 8px;font-size:26px;line-height:1.25;color:#111\">You're in, {firstName}!</h1>\n"
         + "<p style=\"margin:0 0 22px;color:#555\">Your account on <strong>{serverName}</strong> has been approved.</p>\n"
         + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 26px;background:#f4f7f5;border-radius:12px\"><tr><td style=\"padding:18px 22px;font-size:15px;color:#333\">\n"
@@ -136,6 +136,19 @@ public class PluginConfiguration : BasePluginConfiguration
         + "</td></tr></table>\n"
         + "<p style=\"margin:0 0 26px\"><a href=\"{serverUrl}\" style=\"display:inline-block;background:{accentColor};color:#ffffff;text-decoration:none;font-weight:700;padding:14px 34px;border-radius:999px\">Open {serverName}</a></p>\n"
         + "<p style=\"margin:0;color:#777;font-size:14px\">New here? <a href=\"{welcomeUrl}\" style=\"color:{accentColor}\">Read the welcome guide</a> to get set up.</p>";
+
+    private const string DefaultApproveBody =
+        "<h1 style=\"margin:0 0 8px;font-size:26px;line-height:1.25;color:#111\">You're in, {firstName}!</h1>\n"
+        + "<p style=\"margin:0 0 22px;color:#555\">Your account on <strong>{serverName}</strong> has been approved.</p>\n"
+        + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 26px;background:#f4f7f5;border-radius:12px\"><tr><td style=\"padding:18px 22px;font-size:15px;color:#333\">\n"
+        + "<div style=\"color:#777;font-size:12px;letter-spacing:.06em;text-transform:uppercase\">Username</div>\n"
+        + "<div style=\"font-size:19px;font-weight:700;margin:2px 0 14px\">{username}</div>\n"
+        + "<div style=\"color:#777;font-size:12px;letter-spacing:.06em;text-transform:uppercase\">Password</div>\n"
+        + "<div style=\"margin-top:2px\">The one you chose when you asked for an account</div>\n"
+        + "</td></tr></table>\n"
+        + "<p style=\"margin:0 0 26px\"><a href=\"{serverUrl}\" style=\"display:inline-block;background:{accentColor};color:#ffffff;text-decoration:none;font-weight:700;padding:14px 34px;border-radius:999px\">Open {serverName}</a></p>\n"
+        + "<p style=\"margin:0;color:#777;font-size:14px\">New here? <a href=\"{welcomeUrl}\" style=\"color:{accentColor}\">Read the welcome guide</a> to get set up.</p>\n"
+        + "{passwordResetNote}";
 
     private const string DefaultDenyBody =
         "<h1 style=\"margin:0 0 8px;font-size:26px;line-height:1.25;color:#111\">About your request, {firstName}</h1>\n"
@@ -149,7 +162,7 @@ public class PluginConfiguration : BasePluginConfiguration
     public string ApproveBody
     {
         get => _approveBody;
-        set => _approveBody = value == OldApproveBody ? DefaultApproveBody : value;
+        set => _approveBody = value is OldApproveBody or PreviousApproveBody ? DefaultApproveBody : value;
     }
 
     public bool EmailOnDeny { get; set; }

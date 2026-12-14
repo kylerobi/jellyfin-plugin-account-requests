@@ -74,7 +74,7 @@ public class Mailer
     {
         var name = WebUtility.HtmlEncode(serverName);
         var header = logoSrc.Length > 0
-            ? $"<img src=\"{WebUtility.HtmlEncode(logoSrc)}\" alt=\"{name}\" height=\"64\" style=\"display:block;margin:0 auto;height:64px;max-width:80%;border:0\">"
+            ? $"<img src=\"{WebUtility.HtmlEncode(logoSrc)}\" alt=\"{name}\" height=\"88\" style=\"display:block;margin:0 auto;height:88px;max-width:80%;border:0\">"
             : $"<span style=\"font-size:24px;font-weight:700;color:{(IsLight(headerColor) ? "#111111" : "#ffffff")};letter-spacing:.01em\">{name}</span>";
         return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"></head>"
             + "<body style=\"margin:0;padding:0;background:#eef1ef\">"

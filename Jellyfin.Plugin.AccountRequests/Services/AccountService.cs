@@ -3,6 +3,7 @@ using Jellyfin.Plugin.AccountRequests.Data;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Users;
+using MediaBrowser.Common.Plugins;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.AccountRequests.Services;
@@ -29,16 +30,18 @@ public class AccountService
 {
     private readonly IUserManager _users;
     private readonly IServerApplicationHost _host;
+    private readonly IPluginManager _plugins;
     private readonly RequestStore _store;
     private readonly SeerrClient _seerr;
     private readonly Mailer _mailer;
     private readonly ILogger<AccountService> _logger;
     private readonly SemaphoreSlim _gate = new(1, 1);
 
-    public AccountService(IUserManager users, IServerApplicationHost host, RequestStore store, SeerrClient seerr, Mailer mailer, ILogger<AccountService> logger)
+    public AccountService(IUserManager users, IServerApplicationHost host, IPluginManager plugins, RequestStore store, SeerrClient seerr, Mailer mailer, ILogger<AccountService> logger)
     {
         _users = users;
         _host = host;
+        _plugins = plugins;
         _store = store;
         _seerr = seerr;
         _mailer = mailer;
@@ -289,6 +292,27 @@ public class AccountService
         return _store.Remove(id);
     }
 
+    private const string PasswordResetPluginId = "74fd02ad-e01a-4833-b88b-d85d8cf59157";
+
+    private bool PasswordResetInstalled() =>
+        _plugins.Plugins.Any(p => p.Id == Guid.Parse(PasswordResetPluginId) && p.IsEnabledAndSupported);
+
+    /// <summary>
+    /// Fills a message. {passwordResetNote} becomes a short "forgot your password?" line with a link, but only when
+    /// the Password Reset plugin is installed; otherwise it's removed.
+    /// </summary>
+    private string FillBody(string template, Dictionary<string, string> values, string baseUrl)
+    {
+        var note = string.Empty;
+        if (PasswordResetInstalled())
+        {
+            var url = System.Net.WebUtility.HtmlEncode(baseUrl.TrimEnd('/') + "/PasswordReset/Forgot");
+            note = $"<p style=\"margin:10px 0 0;color:#777;font-size:14px\">Forgot your password later? You can <a href=\"{url}\" style=\"color:{values["accentColor"]}\">reset it here</a>.</p>";
+        }
+
+        return Mailer.Fill(template, values, html: true).Replace("{passwordResetNote}", note, StringComparison.OrdinalIgnoreCase);
+    }
+
     private string ServerName => string.IsNullOrWhiteSpace(_host.FriendlyName) ? "Jellyfin" : _host.FriendlyName;
 
     /// <summary>Sends the approval email, filled in with made-up details, so an admin can see how it looks.</summary>
@@ -298,7 +322,7 @@ public class AccountService
         var sample = new AccountRequest { FirstName = "Alex", LastName = "Morgan", Username = "alex", Email = to };
         var values = Placeholders(sample, fallbackBaseUrl);
         var subject = Mailer.Fill(c.ApproveSubject, values, html: false);
-        var body = Mailer.Fill(c.ApproveBody, values, html: true);
+        var body = FillBody(c.ApproveBody, values, PublicBase(fallbackBaseUrl));
         return _mailer.SendAsync(c, to, subject, body, ServerName, PublicBase(fallbackBaseUrl), ct);
     }
 
@@ -372,7 +396,7 @@ public class AccountService
         try
         {
             var subject = Mailer.Fill(approved ? c.ApproveSubject : c.DenySubject, values, html: false);
-            var body = Mailer.Fill(approved ? c.ApproveBody : c.DenyBody, values, html: true);
+            var body = FillBody(approved ? c.ApproveBody : c.DenyBody, values, PublicBase(fallbackBaseUrl));
             await _mailer.SendAsync(c, request.Email, subject, body, ServerName, PublicBase(fallbackBaseUrl), ct).ConfigureAwait(false);
             request.EmailResult = "sent";
         }

@@ -85,7 +85,7 @@ public class AccountRequestsController : ControllerBase
 
         var type = name switch
         {
-            "markdown.js" or "signup.js" => "text/javascript",
+            "markdown.js" or "signup.js" or "badge.js" => "text/javascript",
             "style.css" => "text/css",
             _ => null
         };
@@ -147,6 +147,15 @@ public class AccountRequestsController : ControllerBase
     }
 
     // ---------------- Admin ----------------
+
+    /// <summary>For the avatar badge: how many requests are waiting.</summary>
+    [HttpGet("Waiting")]
+    [Authorize(Policy = "RequiresElevation")]
+    public object Waiting()
+    {
+        Response.Headers.CacheControl = "no-store";
+        return new { Count = _store.PendingCount() };
+    }
 
     [HttpGet("Requests")]
     [Authorize(Policy = "RequiresElevation")]

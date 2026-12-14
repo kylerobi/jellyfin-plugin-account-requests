@@ -89,6 +89,11 @@
                 </label>
                 <div class="ar-more">Adds the link to the bottom of Jellyfin's login disclaimer (Dashboard → General → Branding → Login disclaimer). Anything else you have there is kept. Untick this and save before uninstalling the plugin, so the link is taken off.</div>
                 <div class="fieldDescription"><span id="LoginLinkStatus"></span></div>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" data-key="ShowWaitingBadge" />
+                    <span>Show how many requests are waiting on the admin's avatar</span>
+                </label>
+                <div class="ar-more">Administrators see a small numbered badge on their avatar in the top bar, and an "Account Requests (N waiting)" entry in the profile menu that opens this page. It checks once a minute and when the tab becomes visible again. After changing this, reload Jellyfin's web page.</div>
                 <div class="inputContainer">
                     <input is="emby-input" type="text" data-key="LoginLinkText" label="Link text" />
                 </div>
@@ -392,6 +397,7 @@
                     $('PendingList').innerHTML = pending.length ? pending.map(card).join('') : '<p class="fieldDescription">No requests waiting.</p>';
                     $('HistoryList').innerHTML = done.length ? done.map(card).join('') : '<p class="fieldDescription">Nothing yet.</p>';
                     $('PendingBadge').textContent = pending.length ? '(' + pending.length + ')' : '';
+                    if (window.AccountRequestsRefreshBadge) window.AccountRequestsRefreshBadge();
                 }, function (err) { return errorText(err).then(function (t) { say('RequestsMsg', t, 'err'); }); });
             }
 

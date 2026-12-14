@@ -47,6 +47,11 @@ public class PluginConfiguration : BasePluginConfiguration
 
     public string LoginLinkText { get; set; } = "Don't have an account? Request one";
 
+    // ---- Admin avatar badge ----
+
+    /// <summary>Show administrators how many requests are waiting, on their avatar and in the profile menu.</summary>
+    public bool ShowWaitingBadge { get; set; } = true;
+
     // ---- Default permissions for approved accounts ----
 
     /// <summary>When set, approved accounts copy this user's permissions and settings instead of the options below.</summary>

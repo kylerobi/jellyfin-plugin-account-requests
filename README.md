@@ -67,6 +67,10 @@ Write steps in Markdown. Extras: `[[button:Text|https://link]]` makes a button, 
 
 To bring over your Wizarr steps, export them in Wizarr (Settings → Wizard → Export) and pick the `.json` file on the Welcome guide tab. Wizarr's translation tags and button widgets are converted.
 
+## Waiting-requests badge
+
+Administrators see a small numbered badge on their avatar in Jellyfin's top bar, and an "Account Requests (N waiting)" entry in the profile menu that opens the plugin page. It checks once a minute. Turn it off with **Show how many requests are waiting on the admin's avatar** on the Sign-up page tab, then reload Jellyfin. The badge sits bottom-left of the avatar so it doesn't cover the corners other plugins use.
+
 ## Custom CSS
 
 Jellyfin's own Custom CSS (Dashboard → General → Branding) styles the "Request an account" link on the sign-in page, but the sign-up form and the welcome guide are separate pages that it doesn't reach. Style them in **Dashboard → Account Requests → Appearance → Custom CSS**. That CSS loads after the built-in styles on both pages.

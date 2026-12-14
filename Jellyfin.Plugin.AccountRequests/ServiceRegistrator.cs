@@ -2,6 +2,7 @@ using Jellyfin.Plugin.AccountRequests.Data;
 using Jellyfin.Plugin.AccountRequests.Services;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Plugins;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Jellyfin.Plugin.AccountRequests;
@@ -16,6 +17,9 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<SignupGuard>();
         serviceCollection.AddSingleton<Turnstile>();
         serviceCollection.AddSingleton<AccountService>();
+        serviceCollection.AddSingleton<LogoStore>();
         serviceCollection.AddSingleton<LoginLink>();
+        serviceCollection.AddSingleton<WebHooks>();
+        serviceCollection.AddTransient<IStartupFilter, WebHooksStartupFilter>();
     }
 }

@@ -67,9 +67,26 @@ Write steps in Markdown. Extras: `[[button:Text|https://link]]` makes a button, 
 
 To bring over your Wizarr steps, export them in Wizarr (Settings → Wizard → Export) and pick the `.json` file on the Welcome guide tab. Wizarr's translation tags and button widgets are converted.
 
-## Custom CSS examples
+## Waiting-requests badge
 
-The "Request one" link sits in Jellyfin's login disclaimer, so Jellyfin's Custom CSS (Dashboard → General → Branding) styles it along with the rest of the sign-in box. [Jellyfin-CSS](https://github.com/kylerobi/Jellyfin-CSS) has an example theme, and [docs/account-requests-and-wizarr.md](https://github.com/kylerobi/Jellyfin-CSS/blob/main/docs/account-requests-and-wizarr.md) describes which parts of the plugin Jellyfin's Custom CSS reaches. The sign-up form is a separate page with its own style.
+Administrators see a small numbered badge on their avatar in Jellyfin's top bar, and an "Account Requests (N waiting)" entry in the profile menu that opens the plugin page. It checks once a minute. Turn it off with **Show how many requests are waiting on the admin's avatar** on the Sign-up page tab, then reload Jellyfin. The badge sits bottom-left of the avatar so it doesn't cover the corners other plugins use.
+
+## Custom CSS
+
+Jellyfin's own Custom CSS (Dashboard → General → Branding) styles the "Request an account" link on the sign-in page, but the sign-up form and the welcome guide are separate pages that it doesn't reach. Style them in **Dashboard → Account Requests → Appearance → Custom CSS**. That CSS loads after the built-in styles on both pages.
+
+The quickest way is to change the variables:
+
+| Variable | What it changes |
+| --- | --- |
+| `--ar-bg`, `--ar-card`, `--ar-line` | page, box and border colours |
+| `--ar-text`, `--ar-muted` | text colours |
+| `--ar-accent`, `--ar-accent2` | buttons, links, the step bar and the focus ring |
+| `--ar-err`, `--ar-ok` | error and success colours |
+| `--ar-card-radius`, `--ar-field-radius`, `--ar-button-radius` | corner roundness |
+| `--ar-field-bg`, `--ar-field-border`, `--ar-button-text`, `--ar-card-shadow`, `--ar-page-glow-1`, `--ar-page-glow-2` | fields, button text, shadow and the page glow |
+
+You can also target the page's classes (`.ar-card`, `.ar-btn`, `button`, `input`, `.ar-steps`). [examples/custom.css](examples/custom.css) is a complete example theme (dark green, pill buttons with a shine, a frosted box over Jellyfin's sign-in splash image): paste it in, press Save and reload the sign-up page. [Jellyfin-CSS](https://github.com/kylerobi/Jellyfin-CSS) has a matching Jellyfin theme, and [docs/account-requests-and-wizarr.md](https://github.com/kylerobi/Jellyfin-CSS/blob/main/docs/account-requests-and-wizarr.md) describes which parts of the plugin Jellyfin's Custom CSS reaches.
 
 ## Build
 

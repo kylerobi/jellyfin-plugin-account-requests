@@ -14,6 +14,10 @@
                 #AccountRequestsPage .ar-tabs button.ar-on { background: #00a4dc; color: #fff; }
                 #AccountRequestsPage .ar-tab { display: none; }
                 #AccountRequestsPage .ar-tab.ar-on { display: block; }
+                /* Hidden like a password, but a text field so browsers and password managers don't fill it in. */
+                #AccountRequestsPage input.ar-secret { -webkit-text-security: disc; text-security: disc; }
+                #AccountRequestsPage input.ar-secret.ar-shown { -webkit-text-security: none; text-security: none; }
+                #AccountRequestsPage .ar-show { background: none; border: 0; color: inherit; opacity: .7; cursor: pointer; font-size: .85em; padding: .3em 0; }
                 #AccountRequestsPage .ar-msg { margin: .8em 0; min-height: 1.2em; }
                 #AccountRequestsPage .ar-err { color: #ff6b6b; }
                 #AccountRequestsPage .ar-ok { color: #52b54b; }
@@ -30,6 +34,7 @@
                 #AccountRequestsPage .ar-step { border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: .8em 1em; margin: 0 0 1em; }
                 #AccountRequestsPage .inputLabel { display: block; margin-bottom: .3em; }
                 #AccountRequestsPage textarea { width: 100%; box-sizing: border-box; background: #292929; color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: .2em; padding: .5em; font: inherit; }
+                #AccountRequestsPage textarea.ar-css { font-family: monospace; min-height: 16em; }
                 #AccountRequestsPage .ar-step textarea { width: 100%; min-height: 10em; font-family: monospace; box-sizing: border-box; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; padding: .5em; }
                 #AccountRequestsPage a#WelcomeUrl { color: #00a4dc; }
                 #AccountRequestsPage .ar-step .ar-btns button { margin: 0 .4em 0 0; }
@@ -59,6 +64,7 @@
                 <button is="emby-button" type="button" class="raised emby-button" data-tab="seerr"><span>Seerr</span></button>
                 <button is="emby-button" type="button" class="raised emby-button" data-tab="email"><span>Email</span></button>
                 <button is="emby-button" type="button" class="raised emby-button" data-tab="welcome"><span>Welcome guide</span></button>
+                <button is="emby-button" type="button" class="raised emby-button" data-tab="appearance"><span>Appearance</span></button>
             </div>
 
             <!-- ============ Requests ============ -->
@@ -83,6 +89,11 @@
                 </label>
                 <div class="ar-more">Adds the link to the bottom of Jellyfin's login disclaimer (Dashboard → General → Branding → Login disclaimer). Anything else you have there is kept. Untick this and save before uninstalling the plugin, so the link is taken off.</div>
                 <div class="fieldDescription"><span id="LoginLinkStatus"></span></div>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" data-key="ShowWaitingBadge" />
+                    <span>Show how many requests are waiting on the admin's avatar</span>
+                </label>
+                <div class="ar-more">Administrators see a small numbered badge on their avatar in the top bar, and an "Account Requests (N waiting)" entry in the profile menu that opens this page. It checks once a minute and when the tab becomes visible again. After changing this, reload Jellyfin's web page.</div>
                 <div class="inputContainer">
                     <input is="emby-input" type="text" data-key="LoginLinkText" label="Link text" />
                 </div>
@@ -109,7 +120,7 @@
                         <li>Press <em>Add widget</em>. Give it any name, e.g. Jellyfin sign-up.</li>
                         <li>Under <em>Hostnames</em>, add the address people use to reach Jellyfin, without https:// (e.g. jellyfin.example.com). Add any other names you use too.</li>
                         <li>Leave <em>Widget mode</em> on <em>Managed</em> and press <em>Create</em>.</li>
-                        <li>Copy the <em>Site key</em> and <em>Secret key</em> into the boxes below, tick the box, and press Save.</li>
+                        <li>Copy the <em>Site key</em> and <em>Secret key</em> into the boxes below, tick the box, and press <em>Save and test</em>. It tells you if Cloudflare doesn't accept the secret key.</li>
                         <li>Open the sign-up page and check that the box appears on the second step.</li>
                     </ol>
                     Jellyfin must be able to reach challenges.cloudflare.com. If it can't, sign-ups are refused rather than let through, so untick this to switch it off.
@@ -120,7 +131,11 @@
                 </label>
                 <div class="ar-grid" id="CaptchaKeys">
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="TurnstileSiteKey" label="Site key" autocomplete="off" /></div>
-                    <div class="inputContainer"><input is="emby-input" type="password" data-key="TurnstileSecretKey" label="Secret key" autocomplete="off" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" class="ar-secret" data-key="TurnstileSecretKey" label="Secret key" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore /></div>
+                </div>
+                <div id="CaptchaTestRow">
+                    <button is="emby-button" type="button" id="TestCaptchaBtn" class="raised emby-button"><span>Save and test</span></button>
+                    <div class="ar-msg" id="CaptchaMsg"></div>
                 </div>
 
                 <h2 class="sectionTitle" id="ChecksHeading">Checks and limits</h2>
@@ -182,7 +197,7 @@
                     <div class="ar-more">Use an address this Jellyfin server can reach. If both run in Docker on the same network, use the container name and port (e.g. http://seerr:5055). A public https:// address works too.</div>
                 </div>
                 <div class="inputContainer">
-                    <input is="emby-input" type="password" data-key="SeerrApiKey" label="Seerr API key" autocomplete="off" />
+                    <input is="emby-input" type="text" class="ar-secret" data-key="SeerrApiKey" label="Seerr API key" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore />
                     <div class="fieldDescription">Seerr → Settings → General → API Key.</div>
                 </div>
                 <button is="emby-button" type="button" id="TestSeerrBtn" class="raised emby-button"><span>Save and test</span></button>
@@ -205,16 +220,35 @@
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpHost" label="SMTP server" placeholder="smtp.example.com" /></div>
                     <div class="inputContainer"><input is="emby-input" type="number" data-key="SmtpPort" label="Port" /></div>
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpUsername" label="Username" autocomplete="off" /></div>
-                    <div class="inputContainer"><input is="emby-input" type="password" data-key="SmtpPassword" label="Password (or app password)" autocomplete="new-password" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" class="ar-secret" data-key="SmtpPassword" label="Password (or app password)" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore /></div>
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpFromAddress" label="From address" /></div>
                     <div class="inputContainer"><input is="emby-input" type="text" data-key="SmtpFromName" label="From name" /></div>
                 </div>
                 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="SmtpUseTls" /><span>Use TLS (STARTTLS)</span></label>
                 <div class="fieldDescription">Use port 587 with this on.</div>
                 <div class="ar-more">Most providers (Gmail, iCloud, Outlook, Fastmail) take port 587 with STARTTLS. Port 465 (TLS on connect) isn't supported. Use an app password where your provider needs one; Gmail and iCloud do when two-factor sign-in is on. The From address usually has to be your own address at that provider.</div>
-                <div class="inputContainer" style="margin-top:1em"><input is="emby-input" type="email" id="TestEmailTo" label="Send a test email to" /></div>
-                <button is="emby-button" type="button" id="TestEmailBtn" class="raised emby-button"><span>Save and send test</span></button>
+                <div class="inputContainer" style="margin-top:1em"><input is="emby-input" type="email" id="TestEmailTo" label="Send a sample approval email to" /></div>
+                <button is="emby-button" type="button" id="TestEmailBtn" class="raised emby-button"><span>Save and send a sample</span></button>
                 <div class="ar-msg" id="EmailMsg"></div>
+
+                <h2 class="sectionTitle">Look of the emails</h2>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-key="EmailStyled" /><span>Use the plugin's email layout</span></label>
+                <div class="fieldDescription">A coloured header with your logo, a card for the message and a footer.</div>
+                <div class="ar-more">The layout wraps every email the plugin sends. Your message goes inside the card, so keep it to the message itself. Untick this to send your message as it is, for example if you write a complete HTML email yourself. The logo travels inside the email, so it shows even where mail apps block remote images. Upload a logo, or give the address of a PNG, JPEG or GIF image (not SVG). With neither, the header shows your server's name. The accent colour colours buttons and links and fills {accentColor} in your messages. The header uses it too, unless you set a header colour. Use white for a logo with a white background; the header then gets a thin accent line on top.</div>
+                <div id="LogoRow" style="margin:.6em 0 1em">
+                    <div class="fieldDescription">Logo for the email header (PNG, JPEG or GIF, up to 1 MB)</div>
+                    <div style="display:flex;align-items:center;gap:1em;flex-wrap:wrap;margin-top:.5em">
+                        <span id="LogoPreviewBox" style="display:none;background:#fff;border-radius:8px;padding:8px 12px"><img id="LogoPreview" alt="Logo" style="display:block;max-height:44px;max-width:240px" /></span>
+                        <input type="file" id="LogoFile" accept="image/png,image/jpeg,image/gif" />
+                        <button is="emby-button" type="button" id="LogoRemoveBtn" class="raised emby-button" style="display:none"><span>Remove logo</span></button>
+                    </div>
+                    <div class="ar-msg" id="LogoMsg"></div>
+                </div>
+                <div class="ar-grid">
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="EmailLogoUrl" label="Or a logo address (used if nothing is uploaded)" placeholder="https://…/logo.png" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="EmailAccentColor" label="Accent colour (buttons, links)" placeholder="#096b48" /></div>
+                    <div class="inputContainer"><input is="emby-input" type="text" data-key="EmailHeaderColor" label="Header colour (blank = accent)" placeholder="#ffffff" /></div>
+                </div>
 
                 <h2 class="sectionTitle">When a request comes in</h2>
                 <div class="inputContainer"><input is="emby-input" type="email" data-key="AdminNotifyEmail" label="Email me at (leave blank for no email)" /></div>
@@ -229,7 +263,7 @@
                 <div class="inputContainer"><input is="emby-input" type="text" data-key="DenySubject" label="Subject" /></div>
                 <div class="inputContainer"><label class="inputLabel">Message (HTML)</label><textarea class="ar-code" data-key="DenyBody" rows="5"></textarea></div>
                 <div class="fieldDescription">Placeholders like {firstName} and {username} are filled in.</div>
-                <div class="ar-more">{firstName} {lastName} {username} {email}: the person's details. {serverName}: your server's name. {serverUrl}: the public Jellyfin address. {welcomeUrl}: the welcome guide. {seerrUrl}: the Seerr address. {reason}: what you typed when denying. They work in the subject and message of both emails.</div>
+                <div class="ar-more">{firstName} {lastName} {username} {email}: the person's details. {serverName}: your server's name. {serverUrl}: the public Jellyfin address. {welcomeUrl}: the welcome guide. {seerrUrl}: the Seerr address. {reason}: what you typed when denying. {accentColor}: the accent colour. {passwordResetNote}: a "forgot your password? reset it here" line, only if the Password Reset plugin is installed (it is in the default approval message). They work in the subject and message of both emails.</div>
             </div>
 
             <!-- ============ Welcome guide ============ -->
@@ -248,6 +282,30 @@
                 <div class="ar-more"># Heading, **bold**, *italic*, [link text](https://…), - lists, 1. numbered lists, ![image](https://…). Extras: [[button:Download apps|https://jellyfin.org/downloads]] makes a button; a line with just ||| starts a box and another ends it; {serverUrl}, {serverName} and {seerrUrl} are filled in.</div>
                 <div id="StepList" style="margin-top:1em"></div>
                 <button is="emby-button" type="button" id="AddStepBtn" class="raised emby-button"><span>Add a step</span></button>
+            </div>
+
+            <!-- ============ Appearance ============ -->
+            <div class="ar-tab" data-tab="appearance">
+                <h2 class="sectionTitle" style="margin-top:0">Custom CSS</h2>
+                <div class="fieldDescription">Restyle the sign-up page and the welcome guide.</div>
+                <div class="ar-more">
+                    This CSS loads after the built-in styles on the sign-up page and the welcome guide. Jellyfin's own Custom CSS doesn't reach those pages, so style them here.
+                    The quickest way is to change the variables:
+                    <ul>
+                        <li><code>--ar-bg</code>, <code>--ar-card</code>, <code>--ar-line</code>: page, box and border colours</li>
+                        <li><code>--ar-text</code>, <code>--ar-muted</code>: text colours</li>
+                        <li><code>--ar-accent</code>, <code>--ar-accent2</code>: buttons, links, the step bar and the focus ring</li>
+                        <li><code>--ar-err</code>, <code>--ar-ok</code>: error and success colours</li>
+                        <li><code>--ar-card-radius</code>, <code>--ar-field-radius</code>, <code>--ar-button-radius</code>: corner roundness</li>
+                        <li><code>--ar-field-bg</code>, <code>--ar-field-border</code>, <code>--ar-button-text</code>, <code>--ar-card-shadow</code>, <code>--ar-page-glow-1</code>, <code>--ar-page-glow-2</code></li>
+                    </ul>
+                    You can also target the page's classes, such as <code>.ar-card</code>, <code>.ar-btn</code>, <code>button</code>, <code>input</code> and <code>.ar-steps</code>. An example theme is in the plugin's repository, in the examples folder.
+                </div>
+                <div class="inputContainer" style="margin-top:1em">
+                    <label class="inputLabel">CSS</label>
+                    <textarea data-key="CustomCss" id="CustomCss" class="ar-css" rows="16" spellcheck="false" placeholder=":root {&#10;  --ar-accent: #096b48;&#10;}"></textarea>
+                </div>
+                <div class="fieldDescription">Open the <a id="SignupPreviewUrl" target="_blank" rel="noopener">sign-up page</a> after saving to see the change.</div>
             </div>
 
             <div style="margin-top:2em" id="SaveRow">
@@ -358,6 +416,7 @@
                     $('PendingList').innerHTML = pending.length ? pending.map(card).join('') : '<p class="fieldDescription">No requests waiting.</p>';
                     $('HistoryList').innerHTML = done.length ? done.map(card).join('') : '<p class="fieldDescription">Nothing yet.</p>';
                     $('PendingBadge').textContent = pending.length ? '(' + pending.length + ')' : '';
+                    if (window.AccountRequestsRefreshBadge) window.AccountRequestsRefreshBadge();
                 }, function (err) { return errorText(err).then(function (t) { say('RequestsMsg', t, 'err'); }); });
             }
 
@@ -542,7 +601,20 @@
                 });
             }
 
-            function syncCaptcha() { $('CaptchaKeys').style.display = $('CaptchaEnabled').checked ? '' : 'none'; }
+            function syncCaptcha() { var on = $('CaptchaEnabled').checked; $('CaptchaKeys').style.display = on ? '' : 'none'; $('CaptchaTestRow').style.display = on ? '' : 'none'; }
+
+            // A "Show" toggle under each hidden key or password field.
+            all('input.ar-secret').forEach(function (input) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ar-show';
+                btn.textContent = 'Show';
+                btn.addEventListener('click', function () {
+                    var shown = input.classList.toggle('ar-shown');
+                    btn.textContent = shown ? 'Hide' : 'Show';
+                });
+                input.parentNode.appendChild(btn);
+            });
             $('CaptchaEnabled').addEventListener('change', syncCaptcha);
 
             $('EnableAllFolders').addEventListener('change', syncFolders);
@@ -599,6 +671,39 @@
                     .then(function (r) { say('SeerrMsg', pick(r, 'Message'), 'ok'); }, function (err) { return errorText(err).then(function (t) { say('SeerrMsg', t, 'err'); }); });
             });
 
+            // ---------- email logo ----------
+            function showLogo() {
+                var img = $('LogoPreview');
+                img.onload = function () { $('LogoPreviewBox').style.display = ''; $('LogoRemoveBtn').style.display = ''; };
+                img.onerror = function () { $('LogoPreviewBox').style.display = 'none'; $('LogoRemoveBtn').style.display = 'none'; };
+                img.src = ApiClient.getUrl('AccountRequests/Assets/logo') + '?t=' + Date.now();
+            }
+
+            $('LogoFile').addEventListener('change', function () {
+                var f = this.files && this.files[0];
+                if (!f) return;
+                say('LogoMsg', 'Uploading…');
+                fetch(ApiClient.getUrl('AccountRequests/Logo'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': f.type || 'application/octet-stream', 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"' },
+                    body: f
+                }).then(function (r) {
+                    if (r.ok) { say('LogoMsg', 'Logo saved.', 'ok'); showLogo(); return; }
+                    return r.json().then(function (j) { say('LogoMsg', (j && (j.error || j.Error)) || 'Upload failed.', 'err'); }, function () { say('LogoMsg', 'Upload failed.', 'err'); });
+                }, function () { say('LogoMsg', 'Upload failed.', 'err'); });
+                this.value = '';
+            });
+
+            $('LogoRemoveBtn').addEventListener('click', function () {
+                api('DELETE', 'AccountRequests/Logo').then(function () { say('LogoMsg', 'Logo removed.', 'ok'); showLogo(); }, function () { say('LogoMsg', 'Couldn\'t remove it.', 'err'); });
+            });
+
+            $('TestCaptchaBtn').addEventListener('click', function () {
+                say('CaptchaMsg', 'Testing…');
+                save().then(function () { return api('POST', 'AccountRequests/Captcha/Test'); })
+                    .then(function (r) { say('CaptchaMsg', pick(r, 'Message'), 'ok'); }, function (err) { return errorText(err).then(function (t) { say('CaptchaMsg', t, 'err'); }); });
+            });
+
             $('TestEmailBtn').addEventListener('click', function () {
                 say('EmailMsg', 'Sending…');
                 save().then(function () { return api('POST', 'AccountRequests/Email/Test', { To: $('TestEmailTo').value }); })
@@ -609,6 +714,7 @@
                 Dashboard.showLoadingMsg();
                 var signup = ApiClient.getUrl('AccountRequests/Signup');
                 $('SignupUrl').value = signup;
+                $('SignupPreviewUrl').href = signup;
                 var welcome = ApiClient.getUrl('AccountRequests/Welcome');
                 $('WelcomeUrl').href = welcome; $('WelcomeUrl').textContent = welcome;
                 Promise.all([
@@ -623,6 +729,7 @@
                         return '<option value="' + esc(u.Id) + '">' + esc(u.Name) + (u.Policy && u.Policy.IsAdministrator ? ' (admin; admin rights not copied)' : '') + '</option>';
                     }).join('');
                     fill();
+                    showLogo();
                     renderFolders(res[1] || []);
                     infoize();
                     return Promise.all([loadRequests(), api('GET', 'AccountRequests/LoginLink').then(showLoginLink, function () { })]);

@@ -47,6 +47,11 @@ public class PluginConfiguration : BasePluginConfiguration
 
     public string LoginLinkText { get; set; } = "Don't have an account? Request one";
 
+    // ---- Admin avatar badge ----
+
+    /// <summary>Show administrators how many requests are waiting, on their avatar and in the profile menu.</summary>
+    public bool ShowWaitingBadge { get; set; } = true;
+
     // ---- Default permissions for approved accounts ----
 
     /// <summary>When set, approved accounts copy this user's permissions and settings instead of the options below.</summary>
@@ -112,18 +117,83 @@ public class PluginConfiguration : BasePluginConfiguration
 
     public string ApproveSubject { get; set; } = "Your Jellyfin account is ready";
 
-    public string ApproveBody { get; set; } =
+    // Earlier versions saved this text as the default. It upgrades to the new default when settings load,
+    // so people who never edited the message get the new one; edited messages are left alone.
+    private const string OldApproveBody =
         "<p>Hi {firstName},</p>\n<p>Your account on {serverName} has been approved. You can sign in now with the username <strong>{username}</strong> and the password you chose.</p>\n<p><a href=\"{serverUrl}\">Open Jellyfin</a></p>\n<p>New here? <a href=\"{welcomeUrl}\">Read the welcome guide</a>.</p>";
+
+    private const string OldDenyBody =
+        "<p>Hi {firstName},</p>\n<p>Sorry, your request for an account on {serverName} wasn't approved.</p>\n<p>{reason}</p>";
+
+    private const string PreviousApproveBody =
+        "<h1 style=\"margin:0 0 8px;font-size:26px;line-height:1.25;color:#111\">You're in, {firstName}!</h1>\n"
+        + "<p style=\"margin:0 0 22px;color:#555\">Your account on <strong>{serverName}</strong> has been approved.</p>\n"
+        + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 26px;background:#f4f7f5;border-radius:12px\"><tr><td style=\"padding:18px 22px;font-size:15px;color:#333\">\n"
+        + "<div style=\"color:#777;font-size:12px;letter-spacing:.06em;text-transform:uppercase\">Username</div>\n"
+        + "<div style=\"font-size:19px;font-weight:700;margin:2px 0 14px\">{username}</div>\n"
+        + "<div style=\"color:#777;font-size:12px;letter-spacing:.06em;text-transform:uppercase\">Password</div>\n"
+        + "<div style=\"margin-top:2px\">The one you chose when you asked for an account</div>\n"
+        + "</td></tr></table>\n"
+        + "<p style=\"margin:0 0 26px\"><a href=\"{serverUrl}\" style=\"display:inline-block;background:{accentColor};color:#ffffff;text-decoration:none;font-weight:700;padding:14px 34px;border-radius:999px\">Open {serverName}</a></p>\n"
+        + "<p style=\"margin:0;color:#777;font-size:14px\">New here? <a href=\"{welcomeUrl}\" style=\"color:{accentColor}\">Read the welcome guide</a> to get set up.</p>";
+
+    private const string DefaultApproveBody =
+        "<h1 style=\"margin:0 0 8px;font-size:26px;line-height:1.25;color:#111\">You're in, {firstName}!</h1>\n"
+        + "<p style=\"margin:0 0 22px;color:#555\">Your account on <strong>{serverName}</strong> has been approved.</p>\n"
+        + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 26px;background:#f4f7f5;border-radius:12px\"><tr><td style=\"padding:18px 22px;font-size:15px;color:#333\">\n"
+        + "<div style=\"color:#777;font-size:12px;letter-spacing:.06em;text-transform:uppercase\">Username</div>\n"
+        + "<div style=\"font-size:19px;font-weight:700;margin:2px 0 14px\">{username}</div>\n"
+        + "<div style=\"color:#777;font-size:12px;letter-spacing:.06em;text-transform:uppercase\">Password</div>\n"
+        + "<div style=\"margin-top:2px\">The one you chose when you asked for an account</div>\n"
+        + "</td></tr></table>\n"
+        + "<p style=\"margin:0 0 26px\"><a href=\"{serverUrl}\" style=\"display:inline-block;background:{accentColor};color:#ffffff;text-decoration:none;font-weight:700;padding:14px 34px;border-radius:999px\">Open {serverName}</a></p>\n"
+        + "<p style=\"margin:0;color:#777;font-size:14px\">New here? <a href=\"{welcomeUrl}\" style=\"color:{accentColor}\">Read the welcome guide</a> to get set up.</p>\n"
+        + "{passwordResetNote}";
+
+    private const string DefaultDenyBody =
+        "<h1 style=\"margin:0 0 8px;font-size:26px;line-height:1.25;color:#111\">About your request, {firstName}</h1>\n"
+        + "<p style=\"margin:0 0 18px;color:#555\">Thanks for asking for an account on <strong>{serverName}</strong>. Sorry, it wasn't approved this time.</p>\n"
+        + "<p style=\"margin:0;color:#333\">{reason}</p>";
+
+    private string _approveBody = DefaultApproveBody;
+
+    private string _denyBody = DefaultDenyBody;
+
+    public string ApproveBody
+    {
+        get => _approveBody;
+        set => _approveBody = string.IsNullOrWhiteSpace(value) || value is OldApproveBody or PreviousApproveBody ? DefaultApproveBody : value;
+    }
 
     public bool EmailOnDeny { get; set; }
 
     public string DenySubject { get; set; } = "Your Jellyfin account request";
 
-    public string DenyBody { get; set; } =
-        "<p>Hi {firstName},</p>\n<p>Sorry, your request for an account on {serverName} wasn't approved.</p>\n<p>{reason}</p>";
+    public string DenyBody
+    {
+        get => _denyBody;
+        set => _denyBody = string.IsNullOrWhiteSpace(value) || value == OldDenyBody ? DefaultDenyBody : value;
+    }
+
+    /// <summary>Wrap emails in the plugin's layout (a coloured header with the logo, a card and a footer).</summary>
+    public bool EmailStyled { get; set; } = true;
+
+    /// <summary>Logo for the email header. Blank uses the web client's own logo.</summary>
+    public string EmailLogoUrl { get; set; } = string.Empty;
+
+    /// <summary>Colour of buttons and links, and the {accentColor} placeholder. Also the header colour unless one is set below.</summary>
+    public string EmailAccentColor { get; set; } = "#096b48";
+
+    /// <summary>Header background. Blank uses the accent colour. A light colour (such as white, for a logo with a white background) gets a thin accent line on top.</summary>
+    public string EmailHeaderColor { get; set; } = string.Empty;
 
     /// <summary>If set, an email goes here whenever a new request comes in.</summary>
     public string AdminNotifyEmail { get; set; } = string.Empty;
+
+    // ---- Appearance ----
+
+    /// <summary>CSS added to the sign-up page and the welcome guide, after the built-in styles.</summary>
+    public string CustomCss { get; set; } = string.Empty;
 
     // ---- Welcome guide ----
 

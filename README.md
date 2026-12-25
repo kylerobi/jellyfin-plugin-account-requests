@@ -45,6 +45,8 @@ When someone sends a request, the plugin creates their Jellyfin user straight aw
 - **Approve** enables the user and applies your default permissions (or copies them from the user you picked), then creates the Seerr account and sends the email if those are switched on. If Seerr or email fails, the approval still goes through and the request shows a **Retry Seerr** or **Resend email** button.
 - **Deny** deletes the held user (only if it's still disabled) and sends the denial email if switched on.
 
+Requests (name, username, email address, IP address and your decision) are kept in `plugins/configurations/AccountRequests/requests.json`. That file and the settings file (which holds the mail password and Seerr key) aren't encrypted, but on Linux and macOS only the account Jellyfin runs as can open them. A request is removed when its Jellyfin account is deleted; denied requests stay until you click **Remove from list**.
+
 The sign-in link is added to the bottom of the login disclaimer (Dashboard → General → Branding → Login disclaimer); anything else there is kept. The sign-up page is also at `/AccountRequests/Signup` and the welcome guide at `/AccountRequests/Welcome`, so you can share those links directly. Before uninstalling the plugin, untick **Show a "Request an account" link** and save, so the link is taken off the sign-in page.
 
 ### CAPTCHA (Cloudflare Turnstile)

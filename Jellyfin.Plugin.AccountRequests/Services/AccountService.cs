@@ -237,7 +237,19 @@ public class AccountService
             // Never delete a user someone has enabled or made admin by hand in the meantime.
             if (policy.IsDisabled && !policy.IsAdministrator)
             {
-                await _users.DeleteUserAsync(user.Id).ConfigureAwait(false);
+                // Deleting an account also forgets its request, unless it's a denied one.
+                request.Status = RequestStatus.Denied;
+                _store.Update(request);
+                try
+                {
+                    await _users.DeleteUserAsync(user.Id).ConfigureAwait(false);
+                }
+                catch
+                {
+                    request.Status = RequestStatus.Pending;
+                    _store.Update(request);
+                    throw;
+                }
             }
         }
 

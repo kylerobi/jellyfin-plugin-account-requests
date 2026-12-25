@@ -1,4 +1,5 @@
 using Jellyfin.Plugin.AccountRequests.Configuration;
+using Jellyfin.Plugin.AccountRequests.Data;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Model.Plugins;
@@ -17,9 +18,17 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         : base(applicationPaths, xmlSerializer)
     {
         Instance = this;
+        PrivateFile.Restrict(ConfigurationFilePath);
     }
 
     public static Plugin? Instance { get; private set; }
+
+    /// <summary>The settings hold the mail password and Seerr key, so keep the file private however it was created.</summary>
+    public override void SaveConfiguration(PluginConfiguration config)
+    {
+        base.SaveConfiguration(config);
+        PrivateFile.Restrict(ConfigurationFilePath);
+    }
 
     public override string Name => "Account Requests";
 

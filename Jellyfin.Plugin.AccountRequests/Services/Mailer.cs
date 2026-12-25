@@ -27,12 +27,20 @@ public class Mailer
     /// <summary>The header colour: the saved one if it looks like a colour, otherwise the default green.</summary>
     public static string Accent(PluginConfiguration c)
     {
+        if (UsesHub(c) && EmailHubBridge.AccentColor is { } shared)
+        {
+            return shared;
+        }
+
         var v = (c.EmailAccentColor ?? string.Empty).Trim();
         return Regex.IsMatch(v, "^#[0-9a-fA-F]{3,8}$") ? v : "#096b48";
     }
 
+    /// <summary>Whether messages go through the Email Hub plugin right now.</summary>
+    public static bool UsesHub(PluginConfiguration c) => c.UseEmailHub && EmailHubBridge.IsReady;
+
     public static bool IsConfigured(PluginConfiguration c) =>
-        !string.IsNullOrWhiteSpace(c.SmtpHost) && !string.IsNullOrWhiteSpace(c.SmtpFromAddress);
+        UsesHub(c) || !string.IsNullOrWhiteSpace(c.SmtpHost) && !string.IsNullOrWhiteSpace(c.SmtpFromAddress);
 
     /// <summary>Fills {placeholders} in a template. Values are HTML-encoded unless the template is plain text.</summary>
     public static string Fill(string template, IReadOnlyDictionary<string, string> values, bool html)
@@ -122,6 +130,11 @@ public class Mailer
     /// <summary>The email as a web page, with the logo built in, for the preview on the settings page.</summary>
     public async Task<string> PreviewAsync(PluginConfiguration c, string htmlBody, string serverName, CancellationToken ct)
     {
+        if (UsesHub(c))
+        {
+            return await EmailHubBridge.PreviewAsync(htmlBody, serverName, ct).ConfigureAwait(false);
+        }
+
         var (html, logo) = await RenderAsync(c, htmlBody, serverName, ct).ConfigureAwait(false);
         return logo is { } f ? html.Replace("cid:" + LogoId, $"data:{f.Type};base64,{Convert.ToBase64String(f.Bytes)}", StringComparison.Ordinal) : html;
     }
@@ -146,9 +159,18 @@ public class Mailer
 
     public async Task SendAsync(PluginConfiguration c, string to, string subject, string htmlBody, string serverName, string baseUrl, CancellationToken ct)
     {
+        if (UsesHub(c))
+        {
+            await EmailHubBridge.SendAsync(to, subject, htmlBody, serverName, ct).ConfigureAwait(false);
+            _logger.LogInformation("Sent \"{Subject}\" email through Email Hub", subject);
+            return;
+        }
+
         if (!IsConfigured(c))
         {
-            throw new InvalidOperationException("Email isn't set up. Fill in the SMTP server and From address.");
+            throw new InvalidOperationException(c.UseEmailHub
+                ? "Email Hub isn't ready. Check that it's installed and its mail server is filled in."
+                : "Email isn't set up. Fill in the SMTP server and From address.");
         }
 
         if (c.SmtpPort == 465)

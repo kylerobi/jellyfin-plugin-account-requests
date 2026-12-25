@@ -293,6 +293,11 @@ public class AccountRequestsController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Whether the Email Hub plugin can send for this one.</summary>
+    [HttpGet("Email/Hub")]
+    [Authorize(Policy = "RequiresElevation")]
+    public IActionResult EmailHubStatus() => Ok(new { installed = EmailHubBridge.IsInstalled, ready = EmailHubBridge.IsReady });
+
     /// <summary>Sends a test email with the saved SMTP settings.</summary>
     [HttpPost("Email/Test")]
     [Authorize(Policy = "RequiresElevation")]
@@ -321,6 +326,7 @@ public class AccountRequestsController : ControllerBase
     {
         var c = new PluginConfiguration
         {
+            UseEmailHub = body.UseEmailHub,
             EmailStyled = body.EmailStyled,
             EmailAccentColor = body.EmailAccentColor ?? string.Empty,
             EmailHeaderColor = body.EmailHeaderColor ?? string.Empty,
@@ -451,6 +457,8 @@ public class PreviewBody
 {
     /// <summary>Which email: approve or deny.</summary>
     public string? Kind { get; set; }
+
+    public bool UseEmailHub { get; set; }
 
     public bool EmailStyled { get; set; }
 

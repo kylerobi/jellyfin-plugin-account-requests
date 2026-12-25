@@ -65,6 +65,8 @@ Enter Seerr's address as Jellyfin reaches it (for example `http://seerr:5055` on
 
 Any SMTP server that supports STARTTLS on port 587 (Gmail, iCloud, Outlook, Fastmail, your own). Use an app password where your provider requires one. Port 465 (TLS on connect) isn't supported.
 
+With the [Email Hub](https://github.com/kylerobi/jellyfin-plugin-email-hub) plugin installed, you can set **Send emails with** to Email Hub. This plugin then hands over only the message, and Email Hub adds its logo, colours and banner and sends it.
+
 Emails are wrapped in a layout with a coloured header, a card for the message and a footer. On the Email tab you can upload a logo (PNG, JPEG or GIF, up to 1 MB; it travels inside the email so mail apps that block remote images still show it) or give its address, and set an accent colour and a header colour. Untick **Use the email design** to send your own HTML as it is. The **Preview** at the bottom of the tab shows both emails and follows your edits before you save. Clear a message box and save to return to the standard message. When the server's name is Jellyfin, emails say they aren't affiliated with the official Jellyfin team.
 
 Placeholders for subjects and messages: `{firstName}` `{lastName}` `{username}` `{email}` `{serverName}` `{serverUrl}` `{welcomeUrl}` `{seerrUrl}` `{reason}` `{accentColor}` and `{passwordResetNote}`, a "forgot your password?" line that appears only if the [Password Reset](https://github.com/kylerobi/jellyfin-plugin-password-reset) plugin is installed (it's in the default approval message).

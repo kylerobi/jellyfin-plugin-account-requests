@@ -44,6 +44,7 @@ To install a test build by hand:
 
 ## Testing
 
+- "Send emails with: Email Hub" (`UseEmailHub`, off by default) hands only the message to the Email Hub plugin through `Services/EmailHubBridge.cs`, which finds its `HubApi` class by reflection. Its names and signatures must match that class. While Email Hub isn't ready, this plugin's own mail server is used. The file is the same in Account Requests and Password Reset.
 - Everything can be tested end to end in Docker: `jellyfin/jellyfin:latest` (12.x) with the DLL in `/config/plugins/AccountRequests_<v>/`, `seerr/seerr` (its config folder must be owned by uid 1000), and `axllent/mailpit` as the SMTP server (port 1025, no TLS; web UI on 8025). Seerr's first-run setup can be done with `POST /api/v1/auth/jellyfin` and `POST /api/v1/settings/initialize`.
 - The admin page lives inside the Jellyfin dashboard, so drive it with Playwright after signing in at `/web/#/login`.
 - Jellyfin's sign-in page opens login-disclaimer links in a new tab.

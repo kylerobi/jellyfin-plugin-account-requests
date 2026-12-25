@@ -30,6 +30,10 @@ Screenshots are from a stock Jellyfin 12.4 web client with no custom CSS.
   <img src="docs/screenshots/admin-signup-page.png" width="800" alt="The Sign-up page tab: take requests, show the sign-in link, link text, sign-up address, public address, page title and intro text">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/admin-email.png" width="800" alt="The Email tab: mail server, look, approval and denial messages, and a live preview of the email">
+</p>
+
 ## Install
 
 1. In Jellyfin, open **Dashboard → Plugins → Repositories** (Catalog → ⚙ on some versions) and add:
@@ -47,7 +51,7 @@ When someone sends a request, the plugin creates their Jellyfin user straight aw
 
 Requests (name, username, email address, IP address and your decision) are kept in `plugins/configurations/AccountRequests/requests.json`. That file and the settings file (which holds the mail password and Seerr key) aren't encrypted, but on Linux and macOS only the account Jellyfin runs as can open them. A request is removed when its Jellyfin account is deleted; denied requests stay until you click **Remove from list**.
 
-The sign-in link is added to the bottom of the login disclaimer (Dashboard → General → Branding → Login disclaimer); anything else there is kept. The sign-up page is also at `/AccountRequests/Signup` and the welcome guide at `/AccountRequests/Welcome`, so you can share those links directly. Before uninstalling the plugin, untick **Show a "Request an account" link** and save, so the link is taken off the sign-in page.
+The sign-in link is added to the bottom of the login disclaimer (Dashboard → General → Branding → Login disclaimer); anything else there is kept. The sign-up page is also at `/AccountRequests/Signup` and the welcome guide at `/AccountRequests/Welcome`, so you can share those links directly. Before uninstalling the plugin, untick **Show a link on the sign-in page** and save, so the link is taken off the sign-in page.
 
 ### CAPTCHA (Cloudflare Turnstile)
 
@@ -61,7 +65,7 @@ Enter Seerr's address as Jellyfin reaches it (for example `http://seerr:5055` on
 
 Any SMTP server that supports STARTTLS on port 587 (Gmail, iCloud, Outlook, Fastmail, your own). Use an app password where your provider requires one. Port 465 (TLS on connect) isn't supported.
 
-Emails are wrapped in a layout with a coloured header, a card for the message and a footer. On the Email tab you can upload a logo (PNG, JPEG or GIF, up to 1 MB; it travels inside the email so mail apps that block remote images still show it) or give its address, and set an accent colour and a header colour. Untick the layout to send your own HTML as it is. Clear a message box and save to return to the standard message. When the server's name is Jellyfin, emails say they aren't affiliated with the official Jellyfin team.
+Emails are wrapped in a layout with a coloured header, a card for the message and a footer. On the Email tab you can upload a logo (PNG, JPEG or GIF, up to 1 MB; it travels inside the email so mail apps that block remote images still show it) or give its address, and set an accent colour and a header colour. Untick **Use the email design** to send your own HTML as it is. The **Preview** at the bottom of the tab shows both emails and follows your edits before you save. Clear a message box and save to return to the standard message. When the server's name is Jellyfin, emails say they aren't affiliated with the official Jellyfin team.
 
 Placeholders for subjects and messages: `{firstName}` `{lastName}` `{username}` `{email}` `{serverName}` `{serverUrl}` `{welcomeUrl}` `{seerrUrl}` `{reason}` `{accentColor}` and `{passwordResetNote}`, a "forgot your password?" line that appears only if the [Password Reset](https://github.com/kylerobi/jellyfin-plugin-password-reset) plugin is installed (it's in the default approval message).
 
@@ -73,7 +77,7 @@ To bring over your Wizarr steps, export them in Wizarr (Settings → Wizard → 
 
 ## Waiting-requests badge
 
-Administrators see a small numbered badge on their avatar in Jellyfin's top bar, and an "Account Requests (N waiting)" entry in the profile menu that opens the plugin page. It checks once a minute. Turn it off with **Show how many requests are waiting on the admin's avatar** on the Sign-up page tab, then reload Jellyfin. The badge sits bottom-left of the avatar so it doesn't cover the corners other plugins use.
+Administrators see a small numbered badge on their avatar in Jellyfin's top bar, and an "Account Requests (N waiting)" entry in the profile menu that opens the plugin page. It checks once a minute. Turn it off with **Show how many are waiting on the admin's avatar** on the Sign-up page tab, then reload Jellyfin. The badge sits bottom-left of the avatar so it doesn't cover the corners other plugins use.
 
 ## Custom CSS
 

@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.0.1.121",
+        "changelog": "- The settings are easier to follow, with a Save button that stays in view and a list of anything still to set up.\n- The Email tab shows a live preview of the approval and denial emails as you edit them.\n- Info popups are no longer covered by the setting below them.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/download/beta-1.0.1.121/account-requests_1.0.1.121.zip",
+        "checksum": "41fefa8cdf9233e8f30d94ca72d38887",
+        "timestamp": "2026-12-25T03:38:38Z"
+      },
+      {
         "version": "1.0.0.120",
         "changelog": "- Turnstile: Save and test button, stop autofill in key fields, beta channel\n- New Appearance tab: add your own CSS to restyle the sign-up page and the welcome guide (colours, roundness and buttons can be changed with --ar-* variables; an example theme is in the repository).\n- New: administrators see a numbered badge on their avatar and an \"Account Requests (N waiting)\" profile-menu entry when requests are waiting. It can be turned off in the plugin settings.\n- Emails look better: a coloured header with your logo (upload it on the Email tab), a card for the message, and warmer default approval and denial text. Messages you edited are left as they are. A layout switch turns it off.\n- The waiting-requests badge on the avatar is red again.\n- Email: you can set the header colour (use white for a logo with a white background; the header then gets a thin accent line), and the logo is shown larger.\n- The approval email now reminds people they can reset a forgotten password, with a link, when the Password Reset plugin is installed. The email logo is shown larger.\n- Clearing the approval or denial message in the settings and saving now restores the standard message.\n- If your server is simply named \"Jellyfin\", the footer of the emails no longer says \"Sent by Jellyfin\". It says the email comes from the Account Requests plugin and is not affiliated with the official Jellyfin team.",
         "targetAbi": "12.0.0.0",

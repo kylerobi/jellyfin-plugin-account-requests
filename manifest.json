@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.2.0.0",
+        "changelog": "- New option to send emails through the Email Hub plugin (in beta), so its mail server, logo, colours and banner are used. Off by default.\n- Security: the Seerr key is no longer sent on if Seerr's address redirects to another server.\n- Fixed: a problem saving the plugin's files can no longer keep Jellyfin from starting.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/download/v1.2.0/account-requests_1.2.0.0.zip",
+        "checksum": "6e47e76bf52f3f0a247894de6552a001",
+        "timestamp": "2026-12-25T09:33:17Z"
+      },
+      {
         "version": "1.1.0.0",
         "changelog": "- The settings are easier to follow, with a Save button that stays in view and a list of anything still to set up.\n- Live preview of the approval and denial emails as you edit them.\n- Info popups are no longer covered by the setting below them.\n- Files with requests, and the settings with your mail password and Seerr key, can only be opened by Jellyfin (Linux and macOS).\n- A request is removed when its Jellyfin account is deleted. Denied requests stay until you remove them.",
         "targetAbi": "12.0.0.0",

@@ -23,6 +23,7 @@ public class RequestStore
         var dir = Path.Combine(paths.PluginConfigurationsPath, "AccountRequests");
         Directory.CreateDirectory(dir);
         _path = Path.Combine(dir, "requests.json");
+        PrivateFile.RestrictAll(_path);
         _items = Load();
     }
 
@@ -97,6 +98,24 @@ public class RequestStore
         }
     }
 
+    /// <summary>
+    /// Forgets the requests of people whose Jellyfin account is gone, and returns how many. Denied requests never have an
+    /// account, so they stay until an administrator removes them.
+    /// </summary>
+    public int RemoveWhere(Func<Guid, bool> gone)
+    {
+        lock (_lock)
+        {
+            var count = _items.RemoveAll(x => x.Status != RequestStatus.Denied && gone(x.JellyfinUserId));
+            if (count > 0)
+            {
+                Save();
+            }
+
+            return count;
+        }
+    }
+
     private static AccountRequest Clone(AccountRequest r) =>
         JsonSerializer.Deserialize<AccountRequest>(JsonSerializer.Serialize(r))!;
 
@@ -126,8 +145,6 @@ public class RequestStore
 
     private void Save()
     {
-        var tmp = _path + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(_items, JsonOptions));
-        File.Move(tmp, _path, true);
+        PrivateFile.Write(_path, JsonSerializer.Serialize(_items, JsonOptions));
     }
 }

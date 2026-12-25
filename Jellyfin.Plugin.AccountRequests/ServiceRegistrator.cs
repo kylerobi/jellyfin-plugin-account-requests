@@ -1,7 +1,9 @@
+using Jellyfin.Data.Events.Users;
 using Jellyfin.Plugin.AccountRequests.Data;
 using Jellyfin.Plugin.AccountRequests.Services;
-using MediaBrowser.Controller;
+using MediaBrowser.Controller.Events;
 using MediaBrowser.Controller.Plugins;
+using MediaBrowser.Controller;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,6 +22,8 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<LogoStore>();
         serviceCollection.AddSingleton<LoginLink>();
         serviceCollection.AddSingleton<WebHooks>();
+        serviceCollection.AddScoped<IEventConsumer<UserDeletedEventArgs>, DeletedUserConsumer>();
+        serviceCollection.AddHostedService<DeletedUserCleanup>();
         serviceCollection.AddTransient<IStartupFilter, WebHooksStartupFilter>();
     }
 }

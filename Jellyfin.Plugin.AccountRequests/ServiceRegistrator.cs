@@ -14,6 +14,10 @@ public class ServiceRegistrator : IPluginServiceRegistrator
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
         serviceCollection.AddSingleton<RequestStore>();
+        serviceCollection.AddTransient<SameHostRedirects>();
+        serviceCollection.AddHttpClient(SameHostRedirects.ClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+            .AddHttpMessageHandler<SameHostRedirects>();
         serviceCollection.AddSingleton<SeerrClient>();
         serviceCollection.AddSingleton<Mailer>();
         serviceCollection.AddSingleton<SignupGuard>();

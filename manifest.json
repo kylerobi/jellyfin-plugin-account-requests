@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.1.0.0",
+        "changelog": "- The settings are easier to follow, with a Save button that stays in view and a list of anything still to set up.\n- Live preview of the approval and denial emails as you edit them.\n- Info popups are no longer covered by the setting below them.\n- Files with requests, and the settings with your mail password and Seerr key, can only be opened by Jellyfin (Linux and macOS).\n- A request is removed when its Jellyfin account is deleted. Denied requests stay until you remove them.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/download/v1.1.0/account-requests_1.1.0.0.zip",
+        "checksum": "5283489d3db5ba1c095f7c28424a42ef",
+        "timestamp": "2026-12-25T04:08:56Z"
+      },
+      {
         "version": "1.0.1.0",
         "changelog": "- New Appearance tab: add your own CSS to restyle the sign-up page and the welcome guide, with an example theme in the repository.\n- New: administrators see a red badge with the number of waiting requests on their user icon, plus a menu shortcut (can be turned off).\n- New look for the approval and denial emails, with your logo (upload it in the Email tab), accent and header colours. The approval email can remind people they can reset a forgotten password when the Password Reset plugin is installed.\n- Clear the approval or denial message box and save to return to the standard message.\n- Emails from a server named Jellyfin now say they are not affiliated with the official Jellyfin team.\n- Turnstile: Save and test button, and key fields no longer get filled by password managers.",
         "targetAbi": "12.0.0.0",

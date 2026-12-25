@@ -11,6 +11,7 @@ namespace Jellyfin.Plugin.AccountRequests.Services;
 public class Mailer
 {
     private const int MaxLogoBytes = 1_000_000;
+    private const string LogoId = "serverlogo";
 
     private readonly ILogger<Mailer> _logger;
     private readonly IHttpClientFactory _httpFactory;
@@ -118,6 +119,31 @@ public class Mailer
         }
     }
 
+    /// <summary>The email as a web page, with the logo built in, for the preview on the settings page.</summary>
+    public async Task<string> PreviewAsync(PluginConfiguration c, string htmlBody, string serverName, CancellationToken ct)
+    {
+        var (html, logo) = await RenderAsync(c, htmlBody, serverName, ct).ConfigureAwait(false);
+        return logo is { } f ? html.Replace("cid:" + LogoId, $"data:{f.Type};base64,{Convert.ToBase64String(f.Bytes)}", StringComparison.Ordinal) : html;
+    }
+
+    private async Task<(string Html, (byte[] Bytes, string Type)? Logo)> RenderAsync(PluginConfiguration c, string htmlBody, string serverName, CancellationToken ct)
+    {
+        if (!c.EmailStyled)
+        {
+            return ("<!DOCTYPE html><html><body style=\"font-family:sans-serif;line-height:1.5\">" + htmlBody + "</body></html>", null);
+        }
+
+        // The uploaded logo first, then the address, then just the server's name.
+        var logo = _logos.Get();
+        var url = (c.EmailLogoUrl ?? string.Empty).Trim();
+        if (logo is null && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https")
+        {
+            logo = await FetchLogoAsync(url, ct).ConfigureAwait(false);
+        }
+
+        return (Layout(htmlBody, serverName, Accent(c), HeaderColor(c), logo is null ? string.Empty : "cid:" + LogoId), logo);
+    }
+
     public async Task SendAsync(PluginConfiguration c, string to, string subject, string htmlBody, string serverName, string baseUrl, CancellationToken ct)
     {
         if (!IsConfigured(c))
@@ -139,36 +165,11 @@ public class Mailer
         };
         message.To.Add(new MailAddress(to));
 
-        LinkedResource? logo = null;
-        string html;
-        if (c.EmailStyled)
-        {
-            // The uploaded logo first, then the address, then just the server's name.
-            (byte[] Bytes, string Type)? fetched = _logos.Get();
-            var url = (c.EmailLogoUrl ?? string.Empty).Trim();
-            if (fetched is null && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https")
-            {
-                fetched = await FetchLogoAsync(url, ct).ConfigureAwait(false);
-            }
-
-            var logoSrc = string.Empty;
-            if (fetched is { } f)
-            {
-                logo = new LinkedResource(new MemoryStream(f.Bytes), new ContentType(f.Type)) { ContentId = "serverlogo", TransferEncoding = TransferEncoding.Base64 };
-                logoSrc = "cid:serverlogo";
-            }
-
-            html = Layout(htmlBody, serverName, Accent(c), HeaderColor(c), logoSrc);
-        }
-        else
-        {
-            html = "<!DOCTYPE html><html><body style=\"font-family:sans-serif;line-height:1.5\">" + htmlBody + "</body></html>";
-        }
-
+        var (html, image) = await RenderAsync(c, htmlBody, serverName, ct).ConfigureAwait(false);
         var view = AlternateView.CreateAlternateViewFromString(html, null, MediaTypeNames.Text.Html);
-        if (logo is not null)
+        if (image is { } f)
         {
-            view.LinkedResources.Add(logo);
+            view.LinkedResources.Add(new LinkedResource(new MemoryStream(f.Bytes), new ContentType(f.Type)) { ContentId = LogoId, TransferEncoding = TransferEncoding.Base64 });
         }
 
         message.AlternateViews.Add(view);

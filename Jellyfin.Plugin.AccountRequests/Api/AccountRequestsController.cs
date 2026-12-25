@@ -314,6 +314,28 @@ public class AccountRequestsController : ControllerBase
         }
     }
 
+    /// <summary>The approval or denial email with sample details, using the settings on the page (saved or not).</summary>
+    [HttpPost("Email/Preview")]
+    [Authorize(Policy = "RequiresElevation")]
+    public async Task<IActionResult> PreviewEmail([FromBody] PreviewBody body, CancellationToken ct)
+    {
+        var c = new PluginConfiguration
+        {
+            EmailStyled = body.EmailStyled,
+            EmailAccentColor = body.EmailAccentColor ?? string.Empty,
+            EmailHeaderColor = body.EmailHeaderColor ?? string.Empty,
+            EmailLogoUrl = body.EmailLogoUrl ?? string.Empty,
+            ApproveSubject = body.ApproveSubject ?? string.Empty,
+            ApproveBody = body.ApproveBody ?? string.Empty,
+            DenySubject = body.DenySubject ?? string.Empty,
+            DenyBody = body.DenyBody ?? string.Empty,
+            PublicUrl = body.PublicUrl ?? string.Empty,
+            SeerrUrl = body.SeerrUrl ?? string.Empty
+        };
+        var (subject, html) = await _accounts.PreviewAsync(c, body.Kind != "deny", FallbackBase, ct).ConfigureAwait(false);
+        return Ok(new { subject, html });
+    }
+
     /// <summary>Adds or removes the sign-in page link to match the saved settings.</summary>
     [HttpPost("LoginLink")]
     [Authorize(Policy = "RequiresElevation")]
@@ -423,6 +445,32 @@ public class SignupBody
 public class DenyBody
 {
     public string? Reason { get; set; }
+}
+
+public class PreviewBody
+{
+    /// <summary>Which email: approve or deny.</summary>
+    public string? Kind { get; set; }
+
+    public bool EmailStyled { get; set; }
+
+    public string? EmailAccentColor { get; set; }
+
+    public string? EmailHeaderColor { get; set; }
+
+    public string? EmailLogoUrl { get; set; }
+
+    public string? ApproveSubject { get; set; }
+
+    public string? ApproveBody { get; set; }
+
+    public string? DenySubject { get; set; }
+
+    public string? DenyBody { get; set; }
+
+    public string? PublicUrl { get; set; }
+
+    public string? SeerrUrl { get; set; }
 }
 
 public class TestEmailBody

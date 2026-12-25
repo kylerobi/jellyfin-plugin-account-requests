@@ -326,6 +326,22 @@ public class AccountService
         return _mailer.SendAsync(c, to, subject, body, ServerName, PublicBase(fallbackBaseUrl), ct);
     }
 
+    /// <summary>The approval or denial email with made-up details, from settings that may not be saved yet.</summary>
+    public async Task<(string Subject, string Html)> PreviewAsync(PluginConfiguration c, bool approved, string fallbackBaseUrl, CancellationToken ct)
+    {
+        var configured = (c.PublicUrl ?? string.Empty).Trim().TrimEnd('/');
+        var baseUrl = configured.Length > 0 ? configured : fallbackBaseUrl.TrimEnd('/');
+        var sample = new AccountRequest { FirstName = "Alex", LastName = "Morgan", Username = "alex", Email = "alex@example.com", DenyReason = "This is where your reason goes." };
+        var values = Placeholders(sample, fallbackBaseUrl);
+        values["serverUrl"] = baseUrl;
+        values["welcomeUrl"] = baseUrl + "/AccountRequests/Welcome";
+        values["seerrUrl"] = (c.SeerrUrl ?? string.Empty).Trim().TrimEnd('/');
+        values["accentColor"] = Mailer.Accent(c);
+        var subject = Mailer.Fill(approved ? c.ApproveSubject : c.DenySubject, values, html: false);
+        var body = FillBody(approved ? c.ApproveBody : c.DenyBody, values, baseUrl);
+        return (subject, await _mailer.PreviewAsync(c, body, ServerName, ct).ConfigureAwait(false));
+    }
+
     public Dictionary<string, string> Placeholders(AccountRequest r, string fallbackBaseUrl)
     {
         var baseUrl = PublicBase(fallbackBaseUrl);

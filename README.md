@@ -31,8 +31,21 @@ Screenshots are from a stock Jellyfin 12.4 web client with no custom CSS.
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/admin-new-accounts.png" width="800" alt="The New accounts tab: copy settings from a user, or choose libraries, permissions and limits">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/admin-email.png" width="800" alt="The Email tab: mail server, look, approval and denial messages, and a live preview of the email">
 </p>
+
+The approval email and the welcome guide, as people see them:
+
+<p align="center">
+  <img src="docs/screenshots/approval-email.png" width="400" alt="The approval email: You're in, Alex, with the username and an Open My Media Server button">
+  <img src="docs/screenshots/welcome-guide.png" width="500" alt="The welcome guide: a first step with a short list and a button, and Next to go on">
+</p>
+
+**On this page:** [Install](#install) · [Set it up](#set-it-up) · [How it works](#how-it-works) · [CAPTCHA](#captcha-cloudflare-turnstile) · [Seerr](#seerr) · [Email](#email) · [Welcome guide](#welcome-guide-and-wizarr) · [Custom CSS](#custom-css) · [Troubleshooting](#troubleshooting)
 
 ## Install
 
@@ -40,7 +53,20 @@ Screenshots are from a stock Jellyfin 12.4 web client with no custom CSS.
    - Name: `KyleRobi`
    - URL: `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest.json`
 2. Install **Account Requests** from the catalog and restart Jellyfin.
-3. Open **Dashboard → Account Requests** and go through the tabs, then press **Save**.
+3. Open **Dashboard → Account Requests** and set it up as below.
+
+## Set it up
+
+The link shows up on the sign-in page after your first **Save**. Check these tabs before you do:
+
+1. **New accounts:** choose the libraries. None are ticked at first, so an approved person would see an empty server.
+2. **Sign-up page:** enter your public address if people use a different one from you. It's used in emails and links.
+3. **Email (optional):** enter your mail server, press **Save and send a sample**, then tick **Email the person** for approvals, denials or both.
+4. **CAPTCHA (optional):** worth turning on if your server is open to the internet.
+
+Then send a request yourself from a private browser window, approve it, and sign in with it.
+
+Limits you can change on the Sign-up page tab: passwords of at least 8 characters, 3 requests an hour from one IP address, and 25 requests waiting at once.
 
 ## How it works
 
@@ -73,13 +99,23 @@ Placeholders for subjects and messages: `{firstName}` `{lastName}` `{username}` 
 
 ### Welcome guide and Wizarr
 
+<p align="center">
+  <img src="docs/screenshots/admin-welcome-guide.png" width="640" alt="The Welcome guide tab: steps written in Markdown, each with a live preview, and Import from Wizarr">
+</p>
+
 Write steps in Markdown. Extras: `[[button:Text|https://link]]` makes a button, a line with `|||` starts and ends a box, and `{serverUrl}`, `{serverName}`, `{seerrUrl}` are filled in.
 
 To bring over your Wizarr steps, export them in Wizarr (Settings → Wizard → Export) and pick the `.json` file on the Welcome guide tab. Wizarr's translation tags and button widgets are converted.
 
+To show people which app to use on each device, the [Jellyfin App Guide](https://github.com/kylerobi/jellyfin-plugin-app-guide) plugin can add a link to its guide in the approval email and as a step in the welcome guide. Turn that on in App Guide's settings.
+
 ## Waiting-requests badge
 
 Administrators see a small numbered badge on their avatar in Jellyfin's top bar, and an "Account Requests (N waiting)" entry in the profile menu that opens the plugin page. It checks once a minute. Turn it off with **Show how many are waiting on the admin's avatar** on the Sign-up page tab, then reload Jellyfin. The badge sits bottom-left of the avatar so it doesn't cover the corners other plugins use.
+
+<p align="center">
+  <img src="docs/screenshots/waiting-badge.png" width="480" alt="The profile menu with a red number on the avatar and an Account Requests (2 waiting) entry">
+</p>
 
 ## Custom CSS
 
@@ -97,6 +133,21 @@ The quickest way is to change the variables:
 | `--ar-field-bg`, `--ar-field-border`, `--ar-button-text`, `--ar-card-shadow`, `--ar-page-glow-1`, `--ar-page-glow-2` | fields, button text, shadow and the page glow |
 
 You can also target the page's classes (`.ar-card`, `.ar-btn`, `button`, `input`, `.ar-steps`). [examples/custom.css](examples/custom.css) is a complete example theme (dark green, pill buttons with a shine, a frosted box over Jellyfin's sign-in splash image): paste it in, press Save and reload the sign-up page. [Jellyfin-CSS](https://github.com/kylerobi/Jellyfin-CSS) has a matching Jellyfin theme, and [docs/account-requests-and-wizarr.md](https://github.com/kylerobi/Jellyfin-CSS/blob/main/docs/account-requests-and-wizarr.md) describes which parts of the plugin Jellyfin's Custom CSS reaches.
+
+## Troubleshooting
+
+- **No link on the sign-in page:** check that **Show a link on the sign-in page** is ticked, save, and reload the sign-in page. Custom CSS that hides the login disclaimer hides the link too.
+- **An approved person sees no libraries:** choose libraries on the **New accounts** tab. That applies to people you approve from then on; for someone already approved, open **Dashboard → Users**.
+- **Someone is told there have been too many requests:** several people behind one internet connection share an IP address. Raise the hourly limit on the **Sign-up page** tab.
+- **Every visitor seems to have the same IP address:** add your reverse proxy under **Dashboard → Networking → Known proxies**, so Jellyfin sees the real one.
+- **Emails don't arrive:** press **Save and send a sample** on the Email tab, which shows the mail server's error. Check the spam folder, and that you used an app password if your provider needs one.
+- **The number on the avatar doesn't show:** reload Jellyfin. Only administrators see it.
+
+## Updating and uninstalling
+
+- Updates show up in the plugin catalog, and Jellyfin's **Update Plugins** scheduled task can install them for you. Restart Jellyfin after an update.
+- To try new versions early, also add `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest-beta.json` as a second repository named `KyleRobi Beta`. Beta versions can have bugs; the next full release replaces them.
+- **Before uninstalling**, approve or deny the requests still waiting, because their accounts stay in Dashboard → Users as disabled. Then untick **Show a link on the sign-in page** and save.
 
 ## Build
 

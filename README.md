@@ -134,6 +134,22 @@ The quickest way is to change the variables:
 
 You can also target the page's classes (`.ar-card`, `.ar-btn`, `button`, `input`, `.ar-steps`). [examples/custom.css](examples/custom.css) is a complete example theme (dark green, pill buttons with a shine, a frosted box over Jellyfin's sign-in splash image): paste it in, press Save and reload the sign-up page. [Jellyfin-CSS](https://github.com/kylerobi/Jellyfin-CSS) has a matching Jellyfin theme, and [docs/account-requests-and-wizarr.md](https://github.com/kylerobi/Jellyfin-CSS/blob/main/docs/account-requests-and-wizarr.md) describes which parts of the plugin Jellyfin's Custom CSS reaches.
 
+## Compatibility
+
+- **Required:** Jellyfin 12 or newer. No other plugin is needed.
+- **Optional services:** an SMTP mail server (STARTTLS on port 587) for approval and denial emails, a [Seerr](https://github.com/seerr-team/seerr) server to create the account there too, and a Cloudflare Turnstile key for spam protection.
+- **Optional plugins:** [Email Hub](https://github.com/kylerobi/jellyfin-plugin-email-hub) (send the emails through its mail server and look), [Password Reset](https://github.com/kylerobi/jellyfin-plugin-password-reset) (the approval email can mention it), [Jellyfin App Guide](https://github.com/kylerobi/jellyfin-plugin-app-guide) (a link to the guide in the approval email and welcome guide) and [Wizarr Invites](https://github.com/kylerobi/jellyfin-plugin-wizarr) (welcome-guide steps can be imported from a Wizarr export file).
+- **Tested with:** Jellyfin 12.4 in Docker, with Seerr, Mailpit as the mail server, and Turnstile using Cloudflare's test keys and a stand-in for its verification service. It was also loaded together with the other plugins from the KyleRobi catalog, App Guide and a real Wizarr in one server to check that the sign-in link, sign-up form and welcome guide still work. Not tested: Jellyfin before 12, a real Turnstile challenge shown on a public site, other web-client add-ons such as KefinTweaks.
+
+## Security
+
+- The sign-up form and the endpoint it posts to are public, because people who don't have an account yet have to reach them. They are limited per IP address per hour, the number of waiting requests can be capped, a hidden spam-trap field silently drops bots, and the optional Turnstile check blocks the request if it is on but can't be completed.
+- The password someone picks is set on a **disabled, hidden** Jellyfin account straight away; the plugin never stores it. Approving enables the account and applies your defaults, and denying deletes it.
+- Approving, denying and every setting need an administrator.
+- The requests and settings files are readable only by the account Jellyfin runs as (Linux and macOS). They aren't encrypted, and the settings hold the mail password, Seerr key and Turnstile secret. A person's saved request and email address are removed when their Jellyfin account is deleted; denied requests are kept as a record.
+- The Seerr key is never sent on to another host if Seerr redirects.
+- Email content typed by people (names, usernames) is escaped before it is put in a page or email.
+
 ## Troubleshooting
 
 - **No link on the sign-in page:** check that **Show a link on the sign-in page** is ticked, save, and reload the sign-in page. Custom CSS that hides the login disclaimer hides the link too.

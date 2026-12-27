@@ -242,4 +242,9 @@ public class SeerrClient
 public record QuotaInfo(QuotaKind? Movie, QuotaKind? Tv);
 
 /// <summary>Requests allowed, used and left over a rolling number of days, and when the next one comes back.</summary>
-public record QuotaKind(int Limit, int Used, int Remaining, int Days, DateTimeOffset? Next);
+public record QuotaKind(
+    [property: System.Text.Json.Serialization.JsonPropertyName("limit")] int Limit,
+    [property: System.Text.Json.Serialization.JsonPropertyName("used")] int Used,
+    [property: System.Text.Json.Serialization.JsonPropertyName("remaining")] int Remaining,
+    [property: System.Text.Json.Serialization.JsonPropertyName("days")] int Days,
+    [property: System.Text.Json.Serialization.JsonPropertyName("next")] DateTimeOffset? Next);

@@ -28,10 +28,11 @@
         s.textContent =
             '.' + CARD + '{margin:0 auto 1.4em;max-width:50em;padding:1.2em 1.5em;background:rgba(255,255,255,.05);border-radius:1.2em;box-sizing:border-box}' +
             '.' + CARD + ' .arqTitle{font-size:.8em;text-transform:uppercase;letter-spacing:.08em;opacity:.65;margin:0 0 .6em}' +
-            '.' + CARD + ' .arqRow{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;padding:.5em 0}' +
+            '.' + CARD + ' .arqRow{display:flex;justify-content:space-between;align-items:flex-start;gap:1em;padding:.5em 0}' +
+            '.' + CARD + ' .arqRow>div:first-child{flex:1 1 auto;min-width:0}' +
             '.' + CARD + ' .arqRow+.arqRow{border-top:1px solid rgba(255,255,255,.1)}' +
             '.' + CARD + ' .arqKind{font-size:1.1em}' +
-            '.' + CARD + ' .arqLeft{font-size:1.1em;font-weight:600}' +
+            '.' + CARD + ' .arqLeft{font-size:1.1em;font-weight:600;white-space:nowrap}' +
             '.' + CARD + ' .arqNote{font-size:.9em;opacity:.7;margin-top:.2em}';
         document.head.appendChild(s);
     }
@@ -57,10 +58,9 @@
             right.textContent = 'No limit';
         } else {
             right.textContent = k.remaining + ' of ' + k.limit + ' left';
-            var days = k.days === 1 ? 'day' : k.days + ' days';
-            var next = k.used > 0 && k.next ? ' The next one comes back ' + when(k.next) + '.' : '';
-            note.textContent = 'Limit is per ' + (k.days === 1 ? 'day' : k.days + ' days') + ', counted from each request, so they come back one at a time.' + next;
-            if (k.used === 0) { note.textContent = 'Limit is per ' + days + ', counted from each request.'; }
+            var per = k.days === 1 ? 'day' : k.days + ' days';
+            note.textContent = 'Limit is per ' + per + '. Requests come back one at a time as each one is ' + per + ' old.' +
+                (k.used > 0 && k.next ? ' Next one back: ' + when(k.next) + '.' : '');
         }
         left.appendChild(kind);
         if (note.textContent) { left.appendChild(note); }

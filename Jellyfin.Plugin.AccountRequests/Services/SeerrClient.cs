@@ -94,7 +94,7 @@ public class SeerrClient
         return seerrId.Value;
     }
 
-    private static async Task<int?> FindUserAsync(HttpClient client, string jfId, CancellationToken ct)
+    internal static async Task<int?> FindUserAsync(HttpClient client, string jfId, CancellationToken ct)
     {
         for (var skip = 0; skip < 5000; skip += 100)
         {
@@ -124,6 +124,70 @@ public class SeerrClient
         main["email"] = email;
         using var resp = await client.PostAsJsonAsync($"api/v1/user/{id}/settings/main", main, ct).ConfigureAwait(false);
         await EnsureOk(resp, "setting the email", ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// A user's request limits from Seerr, for their own profile page. Each kind is null when there is no limit.
+    /// Seerr counts requests over a rolling number of days, so "next" is when the oldest counted request
+    /// leaves the window and one request comes back (null when none are used).
+    /// </summary>
+    public async Task<QuotaInfo?> GetQuotaAsync(PluginConfiguration config, Guid jellyfinUserId, CancellationToken ct)
+    {
+        using var client = Create(config);
+        var seerrId = await FindUserAsync(client, jellyfinUserId.ToString("N"), ct).ConfigureAwait(false);
+        if (seerrId is null)
+        {
+            return null;
+        }
+
+        var quota = await client.GetFromJsonAsync<JsonObject>($"api/v1/user/{seerrId}/quota", ct).ConfigureAwait(false);
+        var movie = await ReadKindAsync(client, seerrId.Value, quota?["movie"] as JsonObject, "movie", ct).ConfigureAwait(false);
+        var tv = await ReadKindAsync(client, seerrId.Value, quota?["tv"] as JsonObject, "tv", ct).ConfigureAwait(false);
+        return new QuotaInfo(movie, tv);
+    }
+
+    private static async Task<QuotaKind?> ReadKindAsync(HttpClient client, int seerrId, JsonObject? q, string type, CancellationToken ct)
+    {
+        var limit = q?["limit"]?.GetValue<int>() ?? 0;
+        var days = q?["days"]?.GetValue<int>() ?? 0;
+        if (q is null || limit <= 0 || days <= 0)
+        {
+            return null;
+        }
+
+        var used = q["used"]?.GetValue<int>() ?? 0;
+        var remaining = q["remaining"]?.GetValue<int>() ?? Math.Max(0, limit - used);
+        DateTimeOffset? next = null;
+        if (used > 0)
+        {
+            try
+            {
+                var page = await client.GetFromJsonAsync<JsonObject>($"api/v1/user/{seerrId}/requests?take=100&skip=0&sort=added", ct).ConfigureAwait(false);
+                var cutoff = DateTimeOffset.UtcNow.AddDays(-days);
+                foreach (var r in page?["results"]?.AsArray() ?? new JsonArray())
+                {
+                    if (r?["type"]?.ToString() != type || r["status"]?.ToString() == "3")
+                    {
+                        continue;
+                    }
+
+                    if (DateTimeOffset.TryParse(r["createdAt"]?.ToString(), out var at) && at > cutoff)
+                    {
+                        var free = at.AddDays(days);
+                        if (next is null || free < next)
+                        {
+                            next = free;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException)
+            {
+                // The counts are still right without the date.
+            }
+        }
+
+        return new QuotaKind(limit, used, Math.Max(0, remaining), days, next);
     }
 
     private HttpClient Create(PluginConfiguration config)
@@ -173,3 +237,9 @@ public class SeerrClient
         throw new InvalidOperationException($"{reason} while {step}{(string.IsNullOrEmpty(message) ? "." : ": " + message)}");
     }
 }
+
+/// <summary>A user's Seerr limits. A kind is null when that kind has no limit.</summary>
+public record QuotaInfo(QuotaKind? Movie, QuotaKind? Tv);
+
+/// <summary>Requests allowed, used and left over a rolling number of days, and when the next one comes back.</summary>
+public record QuotaKind(int Limit, int Used, int Remaining, int Days, DateTimeOffset? Next);

@@ -101,7 +101,7 @@ public class AccountRequestsController : ControllerBase
 
         var type = name switch
         {
-            "markdown.js" or "signup.js" or "badge.js" => "text/javascript",
+            "markdown.js" or "signup.js" or "badge.js" or "quota.js" => "text/javascript",
             "style.css" => "text/css",
             _ => null
         };
@@ -171,6 +171,29 @@ public class AccountRequestsController : ControllerBase
     {
         Response.Headers.CacheControl = "no-store";
         return new { Count = _store.PendingCount() };
+    }
+
+    /// <summary>The signed-in user's own Seerr request limits, for their profile page. Nobody can ask for another user's.</summary>
+    [HttpGet("Quota")]
+    [Authorize]
+    public async Task<IActionResult> Quota(CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "no-store";
+        if (!Config.SeerrEnabled || !Config.ShowSeerrQuota || !Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var me))
+        {
+            return Ok(new { available = false });
+        }
+
+        try
+        {
+            var q = await _seerr.GetQuotaAsync(Config, me, ct).ConfigureAwait(false);
+            return Ok(q is null ? new { available = false } : (object)new { available = true, movie = q.Movie, tv = q.Tv });
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or TaskCanceledException or JsonException)
+        {
+            _logger.LogWarning(ex, "Couldn't read a user's Seerr request limits");
+            return Ok(new { available = false });
+        }
     }
 
     [HttpGet("Requests")]

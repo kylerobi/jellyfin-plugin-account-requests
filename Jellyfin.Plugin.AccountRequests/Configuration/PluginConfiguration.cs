@@ -52,6 +52,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Show administrators how many requests are waiting, on their avatar and in the profile menu.</summary>
     public bool ShowWaitingBadge { get; set; } = true;
 
+    /// <summary>Show each person their own Seerr request limits on their profile page (needs Seerr).</summary>
+    public bool ShowSeerrQuota { get; set; } = true;
+
     // ---- Default permissions for approved accounts ----
 
     /// <summary>When set, approved accounts copy this user's permissions and settings instead of the options below.</summary>

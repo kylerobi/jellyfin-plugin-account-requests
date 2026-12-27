@@ -147,7 +147,7 @@ You can also target the page's classes (`.ar-card`, `.ar-btn`, `button`, `input`
 - The password someone picks is set on a **disabled, hidden** Jellyfin account straight away; the plugin never stores it. Approving enables the account and applies your defaults, and denying deletes it.
 - Approving, denying and every setting need an administrator.
 - The requests and settings files are readable only by the account Jellyfin runs as (Linux and macOS). They aren't encrypted, and the settings hold the mail password, Seerr key and Turnstile secret. A person's saved request and email address are removed when their Jellyfin account is deleted; denied requests are kept as a record.
-- The Seerr key is never sent on to another host if Seerr redirects.
+- The Seerr key is never sent on to another host or port if Seerr redirects.
 - Email content typed by people (names, usernames) is escaped before it is put in a page or email.
 
 ## Troubleshooting

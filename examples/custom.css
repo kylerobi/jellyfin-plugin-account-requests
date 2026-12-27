@@ -60,10 +60,16 @@ input:focus {
 }
 label > span { color: var(--ar-accent2); }
 
-/* Buttons: a soft shine, a darker lip and a drop shadow. Hover lifts them; pressing pushes them down. */
+/* Buttons: a light-to-dark gradient mixed from --ar-accent, a darker lip and a drop shadow.
+   Hover lifts them; pressing pushes them down. */
+button:not(.ghost), .ar-btn:not(.ghost), button:not(.ghost):hover, .ar-btn:not(.ghost):hover {
+  background-color: color-mix(in oklab, var(--ar-accent) 42%, #02140f);
+  background-image:
+    radial-gradient(95% 110% at 0% 0%, color-mix(in oklab, var(--ar-accent) 64%, #4df0ae), transparent),
+    radial-gradient(75% 85% at 100% 100%, color-mix(in oklab, var(--ar-accent) 78%, #1fb5a8), transparent);
+}
 button, .ar-btn {
   --lip: #04452e;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .05) 45%, rgba(0, 0, 0, .06) 55%, rgba(0, 0, 0, .22) 100%);
   border: 1px solid rgba(0, 0, 0, .35);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), inset 0 -2px 0 rgba(0, 0, 0, .22), 0 3px 0 var(--lip), 0 6px 14px rgba(0, 0, 0, .45);
   text-shadow: 0 1px 1px rgba(0, 0, 0, .45);

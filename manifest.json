@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.2.1.0",
+        "changelog": "Security: the Seerr key is no longer sent on when Seerr's address redirects to a different port on the same server.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/kylerobi/jellyfin-plugin-account-requests/releases/download/v1.2.1/account-requests_1.2.1.0.zip",
+        "checksum": "6531597fa2614ffc028c82cd920f132f",
+        "timestamp": "2026-12-27T10:50:19Z"
+      },
+      {
         "version": "1.2.0.0",
         "changelog": "- New option to send emails through the Email Hub plugin (in beta), so its mail server, logo, colours and banner are used. Off by default.\n- Security: the Seerr key is no longer sent on if Seerr's address redirects to another server.\n- Fixed: a problem saving the plugin's files can no longer keep Jellyfin from starting.",
         "targetAbi": "12.0.0.0",

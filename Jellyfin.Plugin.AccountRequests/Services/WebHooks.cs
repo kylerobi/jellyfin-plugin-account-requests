@@ -56,7 +56,7 @@ public class WebHooks
     {
         var path = context.Request.Path.Value ?? string.Empty;
         var method = context.Request.Method;
-        if (Plugin.Instance?.Configuration is not { } cfg || (!cfg.ShowWaitingBadge && !cfg.ShowSeerrQuota) || !(HttpMethods.IsGet(method) || HttpMethods.IsHead(method)))
+        if (Plugin.Instance?.Configuration.ShowWaitingBadge != true || !(HttpMethods.IsGet(method) || HttpMethods.IsHead(method)))
         {
             await next().ConfigureAwait(false);
             return;
@@ -129,24 +129,7 @@ public class WebHooks
             var html = Encoding.UTF8.GetString(bytes);
             if (!html.Contains(Marker, StringComparison.Ordinal))
             {
-                var cfg = Plugin.Instance!.Configuration;
-                var tag = string.Empty;
-                if (cfg.ShowWaitingBadge)
-                {
-                    tag += $"<script defer {Marker} src=\"{baseUrl}/AccountRequests/Assets/badge.js?v={_version}\"></script>";
-                }
-
-                if (cfg.ShowSeerrQuota && cfg.SeerrEnabled)
-                {
-                    tag += $"<script defer src=\"{baseUrl}/AccountRequests/Assets/quota.js?v={_version}\"></script>";
-                }
-
-                if (tag.Length == 0)
-                {
-                    await original.WriteAsync(bytes, context.RequestAborted).ConfigureAwait(false);
-                    return;
-                }
-
+                var tag = $"<script defer {Marker} src=\"{baseUrl}/AccountRequests/Assets/badge.js?v={_version}\"></script>";
                 var at = html.IndexOf("</head>", StringComparison.OrdinalIgnoreCase);
                 html = at >= 0 ? html.Insert(at, tag) : html + tag;
                 bytes = Encoding.UTF8.GetBytes(html);

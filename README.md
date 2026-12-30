@@ -55,6 +55,8 @@ The approval email and the welcome guide, as people see them:
 2. Install **Account Requests** from the catalog and restart Jellyfin.
 3. Open **Dashboard → Account Requests** and set it up as below.
 
+**Tabs and Menus:** Account Requests is meant to run together with [Tabs and Menus](https://github.com/kylerobi/jellyfin-plugin-tabs-and-menus). If that plugin is missing, the settings page offers to install it; if you still have Custom Tabs, it offers to replace it and keeps your tabs and settings. Account Requests works without it too.
+
 ## Set it up
 
 The link shows up on the sign-in page after your first **Save**. Check these tabs before you do:
